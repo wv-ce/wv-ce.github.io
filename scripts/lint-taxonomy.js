@@ -11,9 +11,10 @@
  *     BUAA OS   / 实验报告 | 理论笔记 | 知识梳理 | 理论作业
  *     BUAA CO   / 理论笔记
  *     BUAA ML   / 实验报告 | 理论笔记 | 知识梳理
+ *     BUAA DB   / 理论笔记 | 知识梳理 | 期末回忆
  *     随笔       （单级，无子类）
- *   标签：每篇一个学科标签（BUAA OS / BUAA CO / BUAA ML）+ 0~1 个话题标签（话题见 TOPIC_TAGS）
- *   已弃用：中文学科全称（操作系统 / 计算机组成 / 机器学习）与旧英文标签（BUAA_OS / BUAA_CO / BUAA_ML），避免重复、歧义
+ *   标签：每篇一个学科标签（BUAA OS / BUAA CO / BUAA ML / BUAA DB）+ 0~1 个话题标签（话题见 TOPIC_TAGS）
+ *   已弃用：中文学科全称（操作系统 / 计算机组成 / 机器学习 / 数据库）与旧英文标签（BUAA_OS / BUAA_CO / BUAA_ML / BUAA_DB），避免重复、歧义
  */
 const fs = require('fs');
 const path = require('path');
@@ -25,6 +26,7 @@ const SUBJECTS = {
   'BUAA OS': new Set(['实验报告', '理论笔记', '知识梳理', '理论作业']),
   'BUAA CO': new Set(['理论笔记']),
   'BUAA ML': new Set(['实验报告', '理论笔记', '知识梳理']),
+  'BUAA DB': new Set(['理论笔记', '知识梳理', '期末回忆']),
   '随笔': null,
 };
 
@@ -36,11 +38,18 @@ const TOPIC_TAGS = {
     '模型评估', '贝叶斯决策', '感知机', 'PCA', '支持向量机',
     'K-Means', '集成学习', '决策树', '神经网络', 'CNN', 'RNN',
   ]),
+  'BUAA DB': new Set([
+    '概述', '关系数据库', 'SQL', '数据库保护', '关系数据理论',
+    '数据库设计', '存储与索引', '查询优化', '事务处理', '数据库新技术',
+  ]),
   '随笔': new Set(),
 };
 
 // 已弃用的旧标签，避免再出现
-const FORBIDDEN_TAGS = ['操作系统', '计算机组成', '机器学习', 'BUAA_OS', 'BUAA_CO', 'BUAA_ML'];
+const FORBIDDEN_TAGS = [
+  '操作系统', '计算机组成', '机器学习', '数据库',
+  'BUAA_OS', 'BUAA_CO', 'BUAA_ML', 'BUAA_DB',
+];
 
 function parseFrontMatter(text) {
   const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);

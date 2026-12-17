@@ -24,6 +24,7 @@ const INTRO_SOURCES = {
   "BUAA OS": "source/os/index.md",
   "BUAA CO": "source/co/index.md",
   "BUAA ML": "source/ml/index.md",
+  "BUAA DB": "source/db/index.md",
   "随笔": "source/notes/index.md",
 };
 

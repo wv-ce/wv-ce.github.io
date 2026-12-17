@@ -61,6 +61,11 @@ permalink: /series/
     <p>机器学习导论期末复习：按题型汇总的例题与参考解答，含模型评估、贝叶斯决策、感知机、PCA、SVM、K-Means、集成学习、决策树与 BP。</p>
     <span class="card-arrow">查看资料 →</span>
   </a>
+  <a class="category-card" href="/db/">
+    <h2>BUAA DB</h2>
+    <p>数据库系统原理理论笔记、考前总复习与 2026 期末回忆，配套作业解答与往年题 PDF 仓库。</p>
+    <span class="card-arrow">查看笔记 →</span>
+  </a>
   <a class="category-card" href="/notes/">
     <h2>随笔</h2>
     <p>技术之外的日常思考与记录。</p>
