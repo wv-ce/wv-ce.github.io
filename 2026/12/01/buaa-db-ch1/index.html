@@ -1,0 +1,1484 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="wv-ce">
+  <meta name="keywords" content="wv-ce,博客,技术,随笔">
+  
+    <meta name="description" content="北航数据库系统原理第一章笔记：数据管理发展阶段、数据模型、三级模式与两级映像、数据库系统组成。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="BUAA DB 第一章：概述">
+<meta property="og:url" content="https://wv-ce.github.io/2026/12/01/buaa-db-ch1/index.html">
+<meta property="og:site_name" content="wv-ce">
+<meta property="og:description" content="北航数据库系统原理第一章笔记：数据管理发展阶段、数据模型、三级模式与两级映像、数据库系统组成。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/01/buaa-db-ch1/image.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/01/buaa-db-ch1/image-1.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/01/buaa-db-ch1/image-2.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/01/buaa-db-ch1/image-3.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/01/buaa-db-ch1/image-4.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/01/buaa-db-ch1/image-5.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/01/buaa-db-ch1/image-6.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/01/buaa-db-ch1/image-7.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/01/buaa-db-ch1/image-8.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/01/buaa-db-ch1/image-9.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/01/buaa-db-ch1/image-10.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/01/buaa-db-ch1/image-11.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/01/buaa-db-ch1/image-12.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/01/buaa-db-ch1/image-13.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/01/buaa-db-ch1/image-14.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/01/buaa-db-ch1/image-15.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/01/buaa-db-ch1/image-16.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/01/buaa-db-ch1/image-17.webp">
+<meta property="article:published_time" content="2026-12-01T10:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-17T10:04:07.547Z">
+<meta property="article:author" content="wv-ce">
+<meta property="article:tag" content="BUAA DB">
+<meta property="article:tag" content="概述">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wv-ce.github.io/2026/12/01/buaa-db-ch1/image.webp">
+  
+  
+  
+  <title>BUAA DB 第一章：概述 - wv-ce</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/KaTeX/0.16.2/katex.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"wv-ce.github.io","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>Fluid</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="BUAA DB 第一章：概述"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-01 10:00" pubdate>
+          2026年12月1日 上午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          8.2k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          69 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">BUAA DB 第一章：概述</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <blockquote>
+<p>对应课件 <code>db_b_1.pdf</code>（第一章 概述，并整合绪论正文“数据与信息”“数据管理与数据库基本概念”）。</p>
+</blockquote>
+<hr>
+<h2 id="一、数据库基本概念与产生发展背景"><s>一、数据库基本概念与产生发展背景</s></h2>
+<h3 id="1-1-数据与信息">1.1 数据与信息</h3>
+<ul>
+<li>数据（Data）：数据是描述现实世界各种事物的可以识别的符号，有数字、文字、图形、图像、音视频等多种表现或存储形式。</li>
+<li>信息（Information）：
+<ul>
+<li><strong>信息是一种已经被加工为特定形式的数据</strong>，这些数据对现在与将来的决策有明显价值；</li>
+<li><strong>信息是各种数据所包括的意义</strong>；数据是信息的载体，是信息的具体表现形式。</li>
+</ul>
+</li>
+<li>数据只有被<strong>组织和加工</strong>形成信息，才具有使用价值。</li>
+</ul>
+<p>示例：原始未组织的符号串 <code>C1, 数据库, C5, C2, 数学, C3, 信息系统, C1, C4, 操作系统, C6, C5, 数据结构, C7, C6, 数据处理, C7, C语言, C6</code> 只是孤立的数据；当将其组织加工为下表所示的课程结构后，便形成了能够表达课程与先行课关系的信息：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">课程编号</th>
+<th style="text-align:left">课程名称</th>
+<th style="text-align:left">先行课编号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">C1</td>
+<td style="text-align:left">数据库</td>
+<td style="text-align:left">C5</td>
+</tr>
+<tr>
+<td style="text-align:left">C2</td>
+<td style="text-align:left">数学</td>
+<td style="text-align:left"></td>
+</tr>
+<tr>
+<td style="text-align:left">C3</td>
+<td style="text-align:left">信息系统</td>
+<td style="text-align:left">C1</td>
+</tr>
+<tr>
+<td style="text-align:left">C4</td>
+<td style="text-align:left">操作系统</td>
+<td style="text-align:left">C6</td>
+</tr>
+<tr>
+<td style="text-align:left">C5</td>
+<td style="text-align:left">数据结构</td>
+<td style="text-align:left">C7</td>
+</tr>
+<tr>
+<td style="text-align:left">C6</td>
+<td style="text-align:left">数据处理</td>
+<td style="text-align:left"></td>
+</tr>
+<tr>
+<td style="text-align:left">C7</td>
+<td style="text-align:left">C语言</td>
+<td style="text-align:left">C6</td>
+</tr>
+</tbody>
+</table>
+<h3 id="1-2-数据处理与数据管理技术">1.2 数据处理与数据管理技术</h3>
+<ul>
+<li>数据处理：从大量原始数据中抽取和推导出有价值信息的加工过程称为<strong>数据处理</strong>，包括数据收集、组织、存储、加工、分类、检索、输出、传输等操作。</li>
+<li>数据管理与数据管理技术：数据处理的<strong>一般性基本操作</strong>，包括数据组织、存储与更新、检索等称为<strong>数据管理</strong>，并形成<strong>数据管理专门的技术——数据管理技术</strong>。</li>
+</ul>
+<h3 id="1-3-数据库技术、DBMS-与数据库系统">1.3 数据库技术、DBMS 与数据库系统</h3>
+<ul>
+<li><strong>数据库技术</strong>：是一种数据管理技术，按照某种数据结构对数据进行组织后，存储在计算机的二级存储中，并可以提供数据共享操作。</li>
+<li>数据库管理系统（DBMS）：数据库技术的软件实现就是<strong>数据库管理系统 DBMS</strong>。</li>
+<li><strong>数据库系统</strong>（DBS）：是基于数据库管理系统建立的具有特定数据处理功能的系统。</li>
+</ul>
+<p><img src="/2026/12/01/buaa-db-ch1/image.webp" srcset="/img/loading.gif" lazyload alt="数据库管理系统与数据库系统示意图"></p>
+<h3 id="1-4-数据库技术产生与发展背景及国产数据库路线">1.4 数据库技术产生与发展背景及国产数据库路线</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">时间</th>
+<th style="text-align:left">计算机及相关技术的发展</th>
+<th style="text-align:left">计算机应用的发展</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">1946 – M1950s</td>
+<td style="text-align:left">早期电子计算机；硬件发展、文件系统、高级程序设计语言</td>
+<td style="text-align:left">科学计算</td>
+</tr>
+<tr>
+<td style="text-align:left">M1960s – L1960s</td>
+<td style="text-align:left">操作系统、算法与数据结构、软件工程；<strong>数据库技术（层次、网状、关系）</strong></td>
+<td style="text-align:left">业务数据处理、科学计算</td>
+</tr>
+<tr>
+<td style="text-align:left">今</td>
+<td style="text-align:left">Internet、高性能数据采集设备；<strong>大规模业务数据管理技术（关系数据库和 NewSQL）</strong>、大规模图像/音视频/文本数据管理技术（<strong>NoSQL</strong>）</td>
+<td style="text-align:left">业务数据处理、智能化数据处理、科学计算</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>数据库的发展阶段：经历了前关系型阶段（20 世纪 60 年代，如 IDS 网状数据库）、关系型阶段（1970 年 E. F. Codd 提出关系模型，基于 System R、Ingres、Oracle、DB2、MySQL、PostgreSQL 等发展）与后关系型阶段（2008 年以来，由关系型向非关系型、由集中式向分布式转型的数据库技术——NoSQL 与 NewSQL）。</li>
+<li>数据库技术的重要性：数据库被认为是数字经济的“根技术”，是关键基础软件，也是大国博弈的“杀手锏”（如 2023 年 5 月 22 日，华为完成全球 88 家子公司的 MetaERP 系统，成功实现大规模切换）。</li>
+<li>国产数据库主要技术路线与趋势：
+<ul>
+<li>两条技术路线：① 从零开始自主研发（代表厂商为达梦等）；② 基于 PostgreSQL、MySQL 等开源数据库二次开发（诸多大公司采用该技术路线）。</li>
+<li>发展趋势：国产化替代 Oracle 数据库迫在眉睫；云原生发展趋势（将存储和计算分离，部署于云基础设施之上，弹性可扩展是云原生数据库的本质）；开源发展趋势（既是商业产品市场推广的需要，也是掌握自主可控主导权的需要）。</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2 id="二、数据管理技术的发展">二、数据管理技术的发展</h2>
+<div class="note note-primary">
+            <p>本章要阐述的三个核心问题：</p> <ol> <li>数据库与其他数据管理技术相比有什么特点？</li> <li>数据库技术要解决的基本问题是什么？</li> <li>有效解决这些基本问题的技术是什么？</li> </ol> 
+          </div>
+<p>数据管理技术的发展过程分为三个阶段：人工管理阶段、文件系统阶段和数据库系统阶段。</p>
+<p><img src="/2026/12/01/buaa-db-ch1/image-1.webp" srcset="/img/loading.gif" lazyload alt="数据管理基本操作示意图"></p>
+<h3 id="2-1-人工管理阶段">2.1 人工管理阶段</h3>
+<ul>
+<li>时间：20 世纪 50 年代中期以前。</li>
+<li>背景：
+<ul>
+<li>外存只有磁带、卡片、纸带等，没有磁盘等直接存取设备。</li>
+<li>没有操作系统，没有数据管理软件（用户用机器指令编码）。</li>
+<li>计算机主要用于科学计算。</li>
+</ul>
+</li>
+<li>特点：
+<ul>
+<li>数据不在计算机上保存；</li>
+<li>没有软件系统对数据进行管理。<strong>程序规定数据的逻辑结构与物理结构</strong>，<strong>数据与程序不具有独立性</strong>；</li>
+<li>基本没有文件概念，数据组织方式必须由程序员自行设计；</li>
+<li>一组数据对应一个程序，数据是面向应用的，<strong>程序间不能共享数据</strong>。</li>
+</ul>
+</li>
+</ul>
+<h3 id="2-2-文件系统阶段">2.2 文件系统阶段</h3>
+<ul>
+<li>时间：20 世纪 50 年代后期到 60 年代中期。</li>
+<li>背景：
+<ul>
+<li>外存有了磁盘、磁鼓等直接存取设备；</li>
+<li>有了专门管理数据的软件，一般称为文件系统，包括在操作系统中；</li>
+<li>计算机不但用于科学计算，还用于管理。</li>
+</ul>
+</li>
+</ul>
+<p><img src="/2026/12/01/buaa-db-ch1/image-2.webp" srcset="/img/loading.gif" lazyload alt="文件系统阶段模型与分层结构"></p>
+<ul>
+<li>特点：
+<ul>
+<li>数据以文件形式保留在外存上；</li>
+<li>文件多样化；</li>
+<li>数据的存取基本上以记录为单位；</li>
+<li><strong>程序和数据有一定的独立性</strong>；</li>
+<li>文件与应用程序基本上是一一对应，<strong>数据共享性差，冗余度大</strong>。</li>
+</ul>
+</li>
+<li>问题：文件分散、相互独立，数据冗余度大，数据和程序缺乏独立性，导致：
+<ul>
+<li>存储空间浪费；</li>
+<li>容易造成数据的不一致性；</li>
+<li>数据维护难度大；</li>
+<li>程序维护工作量大。</li>
+</ul>
+</li>
+</ul>
+<h3 id="2-3-数据库系统阶段">2.3 数据库系统阶段</h3>
+<ul>
+<li>时间：20 世纪 60 年代后期开始。</li>
+<li>背景：
+<ul>
+<li>外存有了大容量磁盘、光盘；</li>
+<li>计算机管理的数据量大，关系复杂，共享性要求强（多种应用、不同语言共享数据）；</li>
+<li>软件价格上升，硬件价格下降，编制和维护软件及应用程序成本相对增加，其中维护的成本更高。</li>
+</ul>
+</li>
+</ul>
+<h4 id="解决文件系统数据管理问题的思路">解决文件系统数据管理问题的思路</h4>
+<p>突破文件系统分散管理的弱点，实现对<strong>数据的集中控制、统一管理</strong>，要求数据是 <strong>“集成的”</strong> 和 <strong>“共享的”</strong>：</p>
+<ul>
+<li>“集成的”：是指把<strong>特定应用环境中各种应用相关的数据及数据之间的联系，全部地、集中地并按照一定结构形式进行存储</strong>。</li>
+<li>“共享的”：是指数据可为多个不同的用户所操作。</li>
+</ul>
+<h4 id="数据库系统基本问题与关键技术">数据库系统基本问题与关键技术</h4>
+<ul>
+<li>数据库技术要解决的基本问题：
+<ol>
+<li>集成数据的表示；</li>
+<li>统一管理下的数据共享。</li>
+</ol>
+</li>
+<li>解决基本问题的<strong>核心技术</strong>：
+<ol>
+<li><strong>数据模型</strong>（对应解决集成数据的表示）；</li>
+<li><strong>数据独立性</strong>（对应支持统一管理下的数据共享）。</li>
+</ol>
+</li>
+<li>核心软件与早期系统：数据库系统中的核心软件是数据库管理系统 DBMS。最早的 DBMS 为 IMS（Information Management System，层次模型）与 IDS（Integrated Data Storage，由 Charles Bachman 推出，确立了 IDS 与 DBTG 报告的网状模型基础）。</li>
+</ul>
+<h3 id="2-4-数据库系统数据管理特点">2.4 数据库系统数据管理特点</h3>
+<h4 id="特点（1）：面向全组织的复杂的数据结构">特点（1）：面向全组织的复杂的数据结构</h4>
+<p>在描述数据时，不仅描述数据本身，还要描述数据之间的联系，使整个组织的<strong>数据结构化</strong>。</p>
+<p><img src="/2026/12/01/buaa-db-ch1/image-3.webp" srcset="/img/loading.gif" lazyload alt="面向全组织的数据结构化与文件系统对比"></p>
+<p>以下图工厂示例为例：在文件系统中，“生产系统中的数据”与“原材料供应系统中的数据”各自孤立建模、存在重复定义；而在数据库系统中，则统一集成描述为“企业中的数据”整体结构。</p>
+<p><img src="/2026/12/01/buaa-db-ch1/image-4.webp" srcset="/img/loading.gif" lazyload alt="生产系统与原材料供应系统整合为企业数据结构示例"></p>
+<div class="note note-primary">
+            <p><strong>数据结构化是数据库主要特征之一，是数据库与文件系统的根本区别</strong>。</p> 
+          </div>
+<h4 id="特点（2）：数据冗余度小，易扩充">特点（2）：数据冗余度小，易扩充</h4>
+<ul>
+<li>数据库从整体观点描述数据。数据不再面向某个应用，而是面向整个系统，从而大大减小数据的冗余度；</li>
+<li>数据库数据的应用可以有很灵活的方式，可以取整体数据的各种合理子集用于不同的应用系统，并可以根据应用需求的变化，重新选取不同子集。</li>
+</ul>
+<p><img src="/2026/12/01/buaa-db-ch1/image-5.webp" srcset="/img/loading.gif" lazyload alt="数据库系统多应用选取不同数据子集示意"></p>
+<h4 id="特点（3）：具有较高的数据和程序的独立性">特点（3）：具有较高的数据和程序的独立性</h4>
+<ul>
+<li><strong>数据的物理独立性</strong>：数据的存储结构（物理结构）改变时，数据的逻辑结构可以不变，从而应用程序也不必改变；</li>
+<li><strong>数据的逻辑独立性</strong>：数据的逻辑结构改变时，应用程序可以不变。</li>
+<li>数据库系统提供了两方面的 <strong>映象（转换）</strong> 功能，支持数据独立性实现：
+<ul>
+<li>数据的存储结构与逻辑结构之间的映象——<strong>实现数据的物理独立性</strong>；</li>
+<li>数据的全局逻辑结构与某类应用所涉及的局部逻辑结构之间的映象——<strong>实现数据的逻辑独立性</strong>。</li>
+</ul>
+</li>
+</ul>
+<p><img src="/2026/12/01/buaa-db-ch1/image-6.webp" srcset="/img/loading.gif" lazyload alt="两级映象与数据独立性实现示意图"></p>
+<h4 id="特点（4）：统一的数据控制功能">特点（4）：统一的数据控制功能</h4>
+<ul>
+<li>数据的安全性控制：保护数据以防止不合法的使用所造成数据的泄密和破坏；</li>
+<li>数据的完整性控制：指数据的正确性与相容性；</li>
+<li>并发控制：对多用户的并发操作进行控制、协调，保护数据的完整性；</li>
+<li>数据库恢复：将数据库从错误状态恢复到某一已知的正确状态。</li>
+</ul>
+<h4 id="特点（5）：数据的最小存取单位是数据项">特点（5）：数据的最小存取单位是数据项</h4>
+<p>既可以存取一个或一组记录，也可以存取数据库中某个或一组数据项（例如，可以单独存取课程表第一条记录中的“数据库”这一数据项，而不必像文件系统那样必须整条记录读取）。</p>
+<hr>
+<h2 id="三、数据模型">三、数据模型</h2>
+<p>数据模型用来抽象和表示现实世界中的数据和信息：</p>
+<ul>
+<li>描述的对象：<strong>数据</strong>和数据之间的<strong>联系</strong>。</li>
+<li>描述的目标：描述<strong>准确、完整</strong>，<strong>易于理解</strong>，<strong>易于操作</strong>。</li>
+</ul>
+<h3 id="3-1-数据模型的层次">3.1 数据模型的层次</h3>
+<p>从现实世界到机器世界，数据建模分为不同层次：</p>
+<ul>
+<li><strong>概念模型</strong>：用于<strong>信息世界</strong>建模，是现实世界到信息世界的抽象，是用户和数据库设计人员进行交流的语言。</li>
+<li><strong>数据模型</strong>：用于<strong>机器世界</strong>，按计算机系统的观点对数据建模，包括如下两个子层次：
+<ul>
+<li>逻辑模型：按应用系统的观点对数据建模，是 DBMS 的核心；</li>
+<li>物理模型：描述数据在存储介质上的存储结构和存取方法，由 DBMS 实现。</li>
+</ul>
+</li>
+<li>机器世界的<strong>数据模型</strong>常常指逻辑模型。</li>
+</ul>
+<p><img src="/2026/12/01/buaa-db-ch1/image-7.webp" srcset="/img/loading.gif" lazyload alt="数据模型的三个层次与工厂生产管理转换示例"></p>
+<p>如上图“工厂生产管理”示例所示，由概念模型转换得到的逻辑（关系）模型为：</p>
+<ul>
+<li><code>产品（产品号，产品名，性能，价格）</code></li>
+<li><code>零件（零件号，零件名，材料号，耗用量）</code></li>
+<li><code>材料（材料号，材料名，价格，库存量，仓库编号）</code></li>
+<li><code>组装（产品号，零件号，零件数）</code></li>
+</ul>
+<h3 id="3-2-概念模型与-E-R-法">3.2 概念模型与 E-R 法</h3>
+<p>概念模型，也称为<strong>信息模型</strong>，基于信息世界的主要概念，<strong>表达应用中的各种语义（信息）</strong>：</p>
+<ul>
+<li>具有较强的<strong>语义表达能力</strong>，能够方便、直接表达应用中的各种语义；</li>
+<li>概念模型应该<strong>简单、清晰、易于理解</strong>；</li>
+<li>最常用的表示方法：实体—联系方法（<strong>E-R 法</strong>）。</li>
+</ul>
+<h4 id="概念模型中的基本概念">概念模型中的基本概念</h4>
+<ul>
+<li><strong>实体（Entity）</strong>：客观存在并可相互区分的事物；</li>
+<li><strong>属性（Attribute）</strong>：实体所具有的某一特性；</li>
+<li><strong>码（Key）</strong>：<strong>唯一标识实体</strong>的属性集；</li>
+<li><strong>域（Domain）</strong>：某个（些）属性的取值范围；</li>
+<li><strong>实体型（Entity Type）</strong>：表示<strong>一类实体</strong>，用实体名及其属性名集合来抽象、刻画；</li>
+<li><strong>联系（Relation）</strong>：实体型之间的联系，是实体之间的相互关联，包含<strong>名称</strong>、<strong>类型</strong>，且可以具有属性。联系的类型分为三类：
+<ul>
+<li><strong>一对一联系</strong>（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>:</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1:1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>）</li>
+<li><strong>一对多联系</strong>（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>:</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">1:n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span>）</li>
+<li><strong>多对多联系</strong>（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>:</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">m:n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span>）</li>
+</ul>
+</li>
+</ul>
+<h4 id="E-R-法概述与-E-R-图画法">E-R 法概述与 E-R 图画法</h4>
+<ul>
+<li>提出背景：Peter Chen（陈品山，LSU）在 1976 年提出 E-R 法（Entity-Relation Approach，实体联系方法），也称为 E-R 模型。</li>
+<li>基本思想：用 <strong>E-R 图</strong>描述现实世界的信息（这种信息结构称为<strong>概念结构</strong>），然后根据具体系统的要求将概念结构转换成特定系统所能接受的逻辑结构（层次、网状、关系）。</li>
+<li>E-R 法由<strong>两部分组成</strong>：① 用 <strong>E-R 图</strong>描述现实世界；② 将 <strong>E-R 图转换</strong>成相应的数据模型。</li>
+<li>E-R 图的组成：<strong>实体、联系、属性</strong>
+<ul>
+<li><strong>实体</strong>：用<strong>长方形</strong>表示实体型，在框内写上实体名。</li>
+<li><strong>属性</strong>：用<strong>椭圆形</strong>表示实体的属性，并用<strong>无向边把实体与其属性连接</strong>起来（码属性加下划线标示）。</li>
+<li><strong>联系</strong>：用<strong>菱形</strong>表示实体间的联系，菱形框内写上联系名。用<strong>无向边把菱形分别与有关实体相连</strong>，在<strong>无向边旁标上联系的类型</strong>。若联系也具有属性，则<strong>属性和菱形也用无向边连接上</strong>。</li>
+</ul>
+</li>
+</ul>
+<p><img src="/2026/12/01/buaa-db-ch1/image-8.webp" srcset="/img/loading.gif" lazyload alt="学生选修课程 E-R 图示例"></p>
+<ul>
+<li>复杂联系情形：
+<ul>
+<li>（a）同一个实体集内部各实体之间也可以存在一对一、一对多、多对多的联系（如职工领导职工的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>:</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">1:n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 联系）；</li>
+<li>（b）三个或多个实体型间可能具有联系（如教师、课程、参考书三元联系“讲授”）；</li>
+<li>（c）两个实体型之间可具有多种联系（如机器与工人之间同时存在“使用”和“维修”两种联系）。</li>
+</ul>
+</li>
+</ul>
+<p><img src="/2026/12/01/buaa-db-ch1/image-9.webp" srcset="/img/loading.gif" lazyload alt="E-R 图内部联系、三元联系与多重联系示例"></p>
+<ul>
+<li>E-R 图实体之间联系的语义扩充：
+<ol>
+<li>存在依赖：子女实体存在依赖于职工实体的存在，则称子女实体是弱实体（用双线矩形框与带箭头的菱形 <code>E</code> 表示）。</li>
+<li>标识依赖：如果实体不能由它自己的属性来唯一标识，而必须通过与它相联系的另一实体一起来标识，那么称该实体标识依赖于另一个实体（如学生标识依赖于学校，用菱形 <code>E&amp;I</code> 表示）。</li>
+<li>实体的子类：子类可继承父类的属性，子类也可以附加某些属性；子类之间的交不一定为空（如教职工分为教师、实验员、行政人员子类）。</li>
+</ol>
+</li>
+</ul>
+<p><img src="/2026/12/01/buaa-db-ch1/image-10.webp" srcset="/img/loading.gif" lazyload alt="E-R 图存在依赖、标识依赖与实体子类语义扩充"></p>
+<h4 id="概念模型综合示例：工厂物资管理系统">概念模型综合示例：工厂物资管理系统</h4>
+<ul>
+<li>需求描述：某工厂要开发数据库系统进行物资管理，需要管理<strong>仓库</strong>、仓库中的<strong>职工</strong>、保存的<strong>零件</strong>、零件所用于的<strong>项目</strong>以及<strong>供应商</strong>信息。仓库的信息包括……，职工的信息包括……。一个<strong>仓库可存放多种零件</strong>，一种零件可存放在多个仓库中；一个仓库有多名职工，但一名职工只能在一个仓库工作；仓库主任领导多名职工；一个供应商可以供给多个项目多种零件，每个项目可以使用多个供应商供应的零件，每种零件可由不同供应商供给。</li>
+<li>概念模型（E-R 图）：</li>
+</ul>
+<p><img src="/2026/12/01/buaa-db-ch1/image-11.webp" srcset="/img/loading.gif" lazyload alt="工厂物资管理系统概念模型 E-R 图"></p>
+<h3 id="3-3-数据库中的数据模型及三要素">3.3 数据库中的数据模型及三要素</h3>
+<p>数据模型是严格定义的概念集合，这些概念精确地描述系统中数据的<strong>静态特性</strong>、<strong>动态特性</strong>和<strong>完整性约束</strong>。数据模型的<strong>三要素</strong>为：数据结构、数据操作、完整性约束。</p>
+<ol>
+<li><strong>数据结构</strong>：
+<ul>
+<li>由描述<strong>数据对象以及对象之间联系</strong>的一组概念组成，包括：
+<ul>
+<li>描述<strong>对象</strong>的类型、内容、性质的概念（如关系模型中的关系、域、属性等）；</li>
+<li>描述<strong>对象之间联系</strong>的概念（如关系模型中的关系）；</li>
+</ul>
+</li>
+<li>是数据<strong>静态特性</strong>的描述；</li>
+<li>数据结构<strong>是刻画数据模型最重要的方面</strong>；通常按照数据结构的类型来命名数据模型。</li>
+</ul>
+</li>
+<li><strong>数据操作</strong>：
+<ul>
+<li>是对数据库中各种数据对象（型）的实例（值）允许执行的操作集合，包括<strong>操作及操作规则</strong>；</li>
+<li>定义<strong>操作的确切含义</strong>、<strong>操作符号</strong>、<strong>操作规则及操作语言</strong>；</li>
+<li>是数据<strong>动态特性</strong>的描述；</li>
+<li>数据库主要有<strong>检索和更新</strong>（插、删、改）两大类操作。</li>
+</ul>
+</li>
+<li>数据的约束条件（完整性约束）：
+<ul>
+<li>完整性约束是<strong>完整性规则</strong>的集合，是给定的数据模型中<strong>数据及其联系所有的制约和依存规则</strong>，用以<strong>保证数据的正确、相容</strong>；</li>
+<li>完整约束条件包括：
+<ul>
+<li>符合这种<strong>数据模型</strong>所必须遵守的<strong>基本的通用的</strong>完整性约束条件；</li>
+<li>针对<strong>具体数据的特定语义</strong>约束条件。</li>
+</ul>
+</li>
+</ul>
+</li>
+</ol>
+<h3 id="3-4-数据模型的分类">3.4 数据模型的分类</h3>
+<p>经典的数据模型主要有三类：层次模型、网状模型、关系模型。各种数据模型之间的根本区别在于数据之间联系的表示方式不同：</p>
+<ul>
+<li>层次模型：用“树结构”表示数据之间的联系；</li>
+<li>网状模型：用“图结构”表示数据之间的联系；</li>
+<li>关系模型：用“二维表”表示数据之间的联系。</li>
+</ul>
+<h4 id="1-层次模型">1. 层次模型</h4>
+<ul>
+<li>定义：层次模型是数据库系统中<strong>最早出现的数据模型</strong>。<strong>数据结构是有向树</strong>，节点代表实体型，连线表示两实体型间的一对多联系。</li>
+<li>特征：
+<ul>
+<li>有且仅有一个结点没有双亲；</li>
+<li>其它结点有且仅有一个双亲。</li>
+</ul>
+</li>
+<li>特点：
+<ul>
+<li>结构简单，易于实现；</li>
+<li>支持的联系种类太少，只能直接表示二元一对多联系；</li>
+<li>数据操纵不方便，子结点的存取只能通过父结点来进行。</li>
+</ul>
+</li>
+<li>代表产品：IBM 的 IMS 数据库，1968 年研制成功。</li>
+</ul>
+<p><img src="/2026/12/01/buaa-db-ch1/image-12.webp" srcset="/img/loading.gif" lazyload alt="层次模型有向树结构示意图"></p>
+<h4 id="2-网状模型">2. 网状模型</h4>
+<ul>
+<li>定义：网状模型的<strong>数据结构是有向图</strong>。节点代表实体型，连线表示两实体型间的一对多联系。</li>
+<li>特征：
+<ul>
+<li>可有一个以上的结点没有双亲；</li>
+<li>至少有一个结点有多于一个的双亲。</li>
+</ul>
+</li>
+<li>特点：
+<ul>
+<li>表达的联系种类丰富；</li>
+<li>结构复杂。</li>
+</ul>
+</li>
+<li>代表产品——DBTG 系统：
+<ul>
+<li>IDS，美国通用电气公司（GE）1964 年推出；</li>
+<li>1969 年，由美国 CODASYL 组织（Conference On Data System Language，数据系统语言协商会）提出 DBTG 报告，确立了网状数据库系统的概念、方法、技术。</li>
+</ul>
+</li>
+</ul>
+<p><img src="/2026/12/01/buaa-db-ch1/image-13.webp" srcset="/img/loading.gif" lazyload alt="网状模型有向图结构示意图"></p>
+<h4 id="3-关系模型">3. 关系模型</h4>
+<ul>
+<li>定义：用二维表格结构（关系）表示实体及实体之间的联系。例如学生、课程、学生选课三个关系：</li>
+</ul>
+<p><strong>学生</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">学号</th>
+<th style="text-align:left">姓名</th>
+<th style="text-align:left">年龄</th>
+<th style="text-align:left">系别</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">s1</td>
+<td style="text-align:left">A</td>
+<td style="text-align:left">18</td>
+<td style="text-align:left">CS</td>
+</tr>
+<tr>
+<td style="text-align:left">s2</td>
+<td style="text-align:left">B</td>
+<td style="text-align:left">18</td>
+<td style="text-align:left">CS</td>
+</tr>
+<tr>
+<td style="text-align:left">s3</td>
+<td style="text-align:left">C</td>
+<td style="text-align:left">18</td>
+<td style="text-align:left">MA</td>
+</tr>
+</tbody>
+</table>
+<p><strong>课程</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">课号</th>
+<th style="text-align:left">课名</th>
+<th style="text-align:left">先行课号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">c1</td>
+<td style="text-align:left">aaa</td>
+<td style="text-align:left"></td>
+</tr>
+<tr>
+<td style="text-align:left">c2</td>
+<td style="text-align:left">bbb</td>
+<td style="text-align:left">c1</td>
+</tr>
+<tr>
+<td style="text-align:left">c3</td>
+<td style="text-align:left">ccc</td>
+<td style="text-align:left"></td>
+</tr>
+</tbody>
+</table>
+<p><strong>学生选课</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">学号</th>
+<th style="text-align:left">课号</th>
+<th style="text-align:left">成绩</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">s1</td>
+<td style="text-align:left">c1</td>
+<td style="text-align:left">80</td>
+</tr>
+<tr>
+<td style="text-align:left">s1</td>
+<td style="text-align:left">c2</td>
+<td style="text-align:left">90</td>
+</tr>
+<tr>
+<td style="text-align:left">s2</td>
+<td style="text-align:left">c1</td>
+<td style="text-align:left">95</td>
+</tr>
+</tbody>
+</table>
+<div class="note note-primary">
+            <p>注意：关系模型要求关系中每个分量是不可分的数据项（不允许表中套表）。 例如，关系 职工（职工号，姓名，职称，<strong>工资</strong>，<strong>扣除</strong>，实发） 若按下图所示将“工资”再细分为基本工资、岗位津贴、业绩津贴，将“扣除”再细分为三险、个人所得税，则不满足关系模型要求。</p> 
+          </div>
+<p><img src="/2026/12/01/buaa-db-ch1/image-14.webp" srcset="/img/loading.gif" lazyload alt="不满足关系模型不可分要求的职工嵌套表反例"></p>
+<ul>
+<li>特点：
+<ul>
+<li>用关系描述实体及实体间的联系。这种描述一致性使数据结构大大简化，概念简单；</li>
+<li>可直接表示多对多联系；</li>
+<li>关系必须是规范化关系。即每个分量是不可分的数据项，或不许表中套表；</li>
+<li>关系模型是建立在数学概念基础上，有较强的理论基础。</li>
+</ul>
+</li>
+<li>代表系统与产品：
+<ul>
+<li>早期代表：IBM 开发的 System R 和加州大学 Berkeley 分校开发的 INGRES；</li>
+<li>关系数据库产品：Oracle、MySQL、PostgreSQL、SQL Server 等；国内：达梦、人大金仓、OpenGauss 等。</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2 id="四、数据库系统的体系结构">四、数据库系统的体系结构</h2>
+<h3 id="4-1-数据独立性与数据共享">4.1 数据独立性与数据共享</h3>
+<ul>
+<li>数据独立性是指应用程序与数据结构之间互相独立的关系，分为数据的物理独立性和数据的逻辑独立性两个层次。</li>
+<li>数据逻辑独立性使得数据库逻辑结构变化后，程序中使用的数据结构不变：
+<ul>
+<li>即<strong>应用中使用的数据结构可以与数据库统一数据逻辑结构不同</strong>；</li>
+<li>也即意味着数据库<strong>统一逻辑结构可以对应不同应用使用的多个数据结构</strong>；</li>
+<li>使得<strong>数据库可以支持多种应用特定的数据表示和操作</strong>，从而实现数据共享。</li>
+</ul>
+</li>
+<li>数据独立性的实现方法：数据库<strong>结构多层次抽象</strong>，建立<strong>层次间映射/对应</strong>关系。</li>
+</ul>
+<p><img src="/2026/12/01/buaa-db-ch1/image-15.webp" srcset="/img/loading.gif" lazyload alt="数据库结构多层次抽象与数据独立性实现方法"></p>
+<h3 id="4-2-数据库系统三级模式与两级映象结构">4.2 数据库系统三级模式与两级映象结构</h3>
+<p>数据库系统体系结构/模式结构具有三级模式、两级映象的结构特征，包括：模式、外模式、内模式和两级映象。</p>
+<p><img src="/2026/12/01/buaa-db-ch1/image-16.webp" srcset="/img/loading.gif" lazyload alt="数据库系统三级模式与两级映象体系结构全景图"></p>
+<ol>
+<li>模式（Schema）：
+<ul>
+<li>也称为逻辑模式、概念模式，是数据库中<strong>全体数据的逻辑结构和特性的描述</strong>，是所有用户的公共数据视图；</li>
+<li>是<strong>三级模式的核心</strong>。不涉及数据物理存储细节，与具体的应用程序与编程语言无关；</li>
+<li>具体定义数据的<strong>逻辑结构（数据记录结构、数据之间的联系）、数据安全性、完整性要求</strong>；</li>
+<li>数据库系统提供<strong>模式描述语言</strong>（模式 DDL，Data Description Language）进行模式定义。用模式 DDL 写出的一个数据库逻辑定义的全部语句，称为某个数据库的模式。</li>
+</ul>
+</li>
+<li>外模式（External Schema）：
+<ul>
+<li>也称为子模式或用户模式。是个别用户的数据视图，即<strong>与某一应用有关的数据的逻辑表示</strong>；</li>
+<li>通常是<strong>模式的子集</strong>。不同应用的外模式可以相互覆盖，<strong>一个应用只能启用一个外模式</strong>；</li>
+<li>数据库系统提供<strong>外模式描述语言</strong>（外模式 DDL）定义外模式。外模式 DDL 和用户选用的程序设计语言具有相容的语法。</li>
+</ul>
+</li>
+<li>内模式（Internal Schema）：
+<ul>
+<li>也称为存储模式，是数据在数据库系统内部的表示，即对<strong>数据的物理结构和存储方式的描述</strong>；</li>
+<li>内模式通常用<strong>内模式数据描述语言</strong>（内模式 DDL）来描述和定义。</li>
+</ul>
+</li>
+<li>两级映象：
+<ul>
+<li>外模式/模式映象：定义某个<strong>外模式与模式之间的对应关系</strong>。当模式改变时，外模式/模式映象做相应改变，可以保证外模式不变——保证<strong>数据的逻辑独立性</strong>。</li>
+<li>模式/内模式映象：定义<strong>数据逻辑结构与存储结构之间的对应关系</strong>。当内模式改变时，模式/内模式映象做相应修改，使得模式保持不变——保证<strong>数据的物理独立性</strong>。</li>
+</ul>
+</li>
+</ol>
+<h4 id="数据库系统三级模式结构的四大优点">数据库系统三级模式结构的四大优点</h4>
+<ul>
+<li>保证<strong>数据的独立性</strong>：模式与内模式分开保证数据物理独立性；外模式与模式分开保证数据逻辑独立性。</li>
+<li>有利于<strong>数据共享</strong>：从模式产生不同的外模式，外模式间可相互覆盖。</li>
+<li><strong>简化用户接口</strong>，方便用户使用：用户只按照外模式操作，无需了解数据库的总体逻辑结构与物理存储结构。</li>
+<li>有利于<strong>数据的安全保密</strong>：应用程序只能操作其对应的外模式。</li>
+</ul>
+<h3 id="4-3-DBMS-的主要功能与组成">4.3 DBMS 的主要功能与组成</h3>
+<p>DBMS 是<strong>数据库系统的核心软件，在操作系统支持下工作</strong>。</p>
+<h4 id="DBMS-主要功能">DBMS 主要功能</h4>
+<ol>
+<li>数据库定义功能：
+<ul>
+<li>提供 DDL 语言描述外模式、模式、内模式（源模式）；</li>
+<li>模式翻译程序把源模式翻译成目标模式，存入数据字典中。</li>
+</ul>
+</li>
+</ol>
+<p><img src="/2026/12/01/buaa-db-ch1/image-17.webp" srcset="/img/loading.gif" lazyload alt="DDL 模式翻译程序与数据字典示意图"></p>
+<ol start="2">
+<li>数据存取功能：
+<ul>
+<li>提供 DML 语言（Data Manipulation Language）对数据库进行检索、插入、修改、删除。</li>
+</ul>
+</li>
+<li>数据库运行管理：
+<ul>
+<li>并发控制、存取控制、完整性约束条件检查和执行，日志组织和管理，事务管理和自动恢复。</li>
+</ul>
+</li>
+<li>数据组织、存储和管理：
+<ul>
+<li>用户数据、索引、数据字典的组织、存储和管理，包括文件结构、存取方式、数据之间联系的实现等。</li>
+</ul>
+</li>
+<li>数据库的建立和维护功能：
+<ul>
+<li>数据的装入、转换，数据库的转储、恢复、性能监视和分析等。</li>
+</ul>
+</li>
+</ol>
+<h4 id="DBMS-的组成">DBMS 的组成</h4>
+<ul>
+<li>语言编译处理程序；</li>
+<li>系统运行控制程序：包括系统总控、存取控制、并发控制、完整性控制、保密性控制、数据存取和更新、通信控制等程序；</li>
+<li>系统建立和维护程序：数据装入、数据库系统恢复、性能监督、工作日志等程序；</li>
+<li>数据字典：也称为数据目录或系统目录，由一系列表组成，存储着数据库中有关信息的当前描述，包括数据库的三级模式、用户名表、用户权限等信息。</li>
+</ul>
+<h3 id="4-4-数据库管理员（DBA）职责">4.4 数据库管理员（DBA）职责</h3>
+<ul>
+<li>建库方面：确定模式、外模式、存储结构、存取策略，负责数据的整理和装入。</li>
+<li>用库方面：定义完整性约束条件，规定数据的保密级别、用户权限，监督和控制数据库的运行情况，制定后援和恢复策略，负责故障恢复。</li>
+<li>改进方面：
+<ul>
+<li>监督分析系统的性能（空间利用率，处理效率）；</li>
+<li>数据库重组织：物理上重组织，以提高性能；</li>
+<li>数据库重构造：设计上较大改动，模式和内模式修改。</li>
+</ul>
+</li>
+</ul>
+<hr>
+<blockquote>
+<p><a href="/db/">BUAA DB 专栏导航</a> ｜ 下一章：<a href="/2026/12/02/buaa-db-ch2/">BUAA DB 第二章：关系数据库</a></p>
+<p>配套资料：<a target="_blank" rel="noopener" href="https://github.com/wv-ce/BUAA_DB">BUAA_DB GitHub 仓库</a> ｜ <a target="_blank" rel="noopener" href="https://github.com/wv-ce/BUAA_DB/tree/main/%E4%BD%9C%E4%B8%9A">平时作业解答</a> ｜ <a target="_blank" rel="noopener" href="https://github.com/wv-ce/BUAA_DB/blob/main/%E5%BE%80%E5%B9%B4%E9%A2%98%E8%A7%A3%E7%AD%94/2022-2023%E6%9C%9F%E6%9C%AB%E8%A7%A3%E7%AD%94.pdf">2022–2023 期末解答 PDF</a></p>
+</blockquote>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/BUAA-DB/" class="category-chain-item">BUAA DB</a>
+  
+  
+    <span>></span>
+    
+  <a href="/categories/BUAA-DB/%E7%90%86%E8%AE%BA%E7%AC%94%E8%AE%B0/" class="category-chain-item">理论笔记</a>
+  
+  
+
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/BUAA-DB/" class="print-no-link">#BUAA DB</a>
+      
+        <a href="/tags/%E6%A6%82%E8%BF%B0/" class="print-no-link">#概述</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>BUAA DB 第一章：概述</div>
+      <div>https://wv-ce.github.io/2026/12/01/buaa-db-ch1/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>wv-ce</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月1日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/2026/12/02/buaa-db-ch2/" title="BUAA DB 第二章：关系数据库">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">BUAA DB 第二章：关系数据库</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/08/25/buaa-ml-review/" title="BUAA ML期末复习">
+                        <span class="hidden-mobile">BUAA ML期末复习</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <span>© 2024 wv-ce</span> <i class="iconfont icon-love"></i> <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

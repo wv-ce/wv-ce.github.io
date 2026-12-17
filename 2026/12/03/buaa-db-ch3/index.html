@@ -1,0 +1,1595 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="wv-ce">
+  <meta name="keywords" content="wv-ce,博客,技术,随笔">
+  
+    <meta name="description" content="北航数据库系统原理第三章笔记：SQL 数据定义、单表&#x2F;连接&#x2F;嵌套&#x2F;集合查询、数据更新与视图。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="BUAA DB 第三章：关系数据库标准语言 SQL">
+<meta property="og:url" content="https://wv-ce.github.io/2026/12/03/buaa-db-ch3/index.html">
+<meta property="og:site_name" content="wv-ce">
+<meta property="og:description" content="北航数据库系统原理第三章笔记：SQL 数据定义、单表&#x2F;连接&#x2F;嵌套&#x2F;集合查询、数据更新与视图。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/03/buaa-db-ch3/image.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/03/buaa-db-ch3/image-1.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/03/buaa-db-ch3/image-2.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/03/buaa-db-ch3/image-3.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/03/buaa-db-ch3/image-4.webp">
+<meta property="article:published_time" content="2026-12-03T10:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-17T10:04:07.554Z">
+<meta property="article:author" content="wv-ce">
+<meta property="article:tag" content="BUAA DB">
+<meta property="article:tag" content="SQL">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wv-ce.github.io/2026/12/03/buaa-db-ch3/image.webp">
+  
+  
+  
+  <title>BUAA DB 第三章：关系数据库标准语言 SQL - wv-ce</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/KaTeX/0.16.2/katex.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"wv-ce.github.io","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>Fluid</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="BUAA DB 第三章：关系数据库标准语言 SQL"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-03 10:00" pubdate>
+          2026年12月3日 上午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          11k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          96 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">BUAA DB 第三章：关系数据库标准语言 SQL</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <blockquote>
+<p>对应课件 <code>db_b_3.pdf</code>（第三章 关系数据库标准语言SQL）。</p>
+</blockquote>
+<div class="note note-success">
+            <p>SQL 语法格式记号约定：</p> <ul> <li><code>&lt;...&gt;</code>：必选的语法成分或参数占位符（如 <code>&lt;表名&gt;</code>、<code>&lt;列名&gt;</code>）。</li> <li><code>[...]</code>：可选项；<code>[{, ...}]</code>：可重复出现 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn></mrow><annotation encoding="application/x-tex">0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> 次或多次的逗号分隔项。</li> <li><code>A | B</code>：多选一。</li> </ul> 
+          </div>
+<hr>
+<h2 id="一、概述">一、概述</h2>
+<h3 id="1-1-SQL-的产生与发展">1.1 SQL 的产生与发展</h3>
+<ul>
+<li>1974 年：由 Chamberlin 和 Boyce 提出，称为 SEQUEL（Structured English Query Language）；</li>
+<li>1975–1979 年：在 IBM 的 San Jose 研究室研制的 System R 上实现；</li>
+<li>1981 年：IBM 在推出 SQL/DS 关系数据库时，将其命名为 SQL（Structured Query Language）；</li>
+<li>标准化进程：随着 SQL 语言应用的日益广泛，ANSI 和 ISO 先后制定了 SQL-86、SQL-89、SQL-92、SQL-99、SQL-2003、SQL-2008、SQL-2011 等多个 SQL 标准。</li>
+</ul>
+<h3 id="1-2-SQL-特点">1.2 SQL 特点</h3>
+<p>SQL 语言具有以下五大特点：</p>
+<ol>
+<li>综合统一</li>
+<li>高度非过程化</li>
+<li>面向集合的操作方式</li>
+<li>以同一种语法结构提供两种使用方式（交互式自含语言与嵌入式语言）</li>
+<li>语言简捷，易学易用</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">SQL 功能</th>
+<th style="text-align:left">操作符</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">数据查询</td>
+<td style="text-align:left"><code>SELECT</code></td>
+</tr>
+<tr>
+<td style="text-align:left">数据定义</td>
+<td style="text-align:left"><code>CREATE</code>，<code>DROP</code>，<code>ALTER</code></td>
+</tr>
+<tr>
+<td style="text-align:left">数据操纵</td>
+<td style="text-align:left"><code>INSERT</code>，<code>UPDATE</code>，<code>DELETE</code></td>
+</tr>
+<tr>
+<td style="text-align:left">数据控制</td>
+<td style="text-align:left"><code>GRANT</code>，<code>REVOKE</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="1-3-SQL-语言的基本概念">1.3 SQL 语言的基本概念</h3>
+<h4 id="1-基本表与导出表">1. 基本表与导出表</h4>
+<ul>
+<li>基本表：是实际存在的，每个表在存储中可用一个存储文件来表示；</li>
+<li>导出表：是从基本表导出的表，有视图（View）和快照（Snapshot）。
+<ul>
+<li>视图是一个<strong>虚表</strong>。即视图所对应的数据不实际存储在数据库中，只在数据库的数据字典中存储视图的定义；</li>
+<li>视图一经定义就可以和基本表一样进行查询等操纵，也可以用来定义新的视图。</li>
+<li>视图定义示例：<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs plsql">CREATE VIEW CS_Student<br>AS<br>    SELECT S#, SN, SA FROM S<br>    WHERE SD = &#x27;CS&#x27;;<br></code></pre></td></tr></table></figure>
+</li>
+</ul>
+</li>
+</ul>
+<h4 id="2-关系数据库的三级模式结构">2. 关系数据库的三级模式结构</h4>
+<p>SQL 语言对关系数据库三级模式结构的支持关系如下图所示：外模式对应视图（View），模式对应基本表（Base table），内模式对应存储文件（Stored file）。</p>
+<p><img src="/2026/12/03/buaa-db-ch3/image.webp" srcset="/img/loading.gif" lazyload alt="关系数据库的三级模式结构"></p>
+<hr>
+<h2 id="二、SQL-数据查询功能">二、SQL 数据查询功能</h2>
+<h3 id="2-1-查询块的一般形式">2.1 查询块的一般形式</h3>
+<p>查询的基本结构是由 <strong><code>SELECT-FROM-WHERE</code></strong> 组成的查询块，其一般形式及各子句含义如下：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs plsql">SELECT &lt;目标列&gt;<br>FROM &lt;基本表（或视图）&gt;<br>WHERE &lt;检索条件&gt;<br></code></pre></td></tr></table></figure>
+<p><img src="/2026/12/03/buaa-db-ch3/image-1.webp" srcset="/img/loading.gif" lazyload alt="SELECT-FROM-WHERE 查询块一般形式"></p>
+<ul>
+<li>查询块的结果仍是一个表；</li>
+<li>查询块执行的过程是在表的水平方向上按“检索条件”选取元组，又在垂直方向上按 <code>SELECT</code> 指定的列进行投影；</li>
+<li>查询块可进行关系代数中投影、选取、连接等操作的组合。</li>
+</ul>
+<h3 id="2-2-示例用表">2.2 示例用表</h3>
+<p>本章后续 SQL 查询、定义与更新示例主要基于以下三个关系模式：<code>S(S#, SN, SA, SD)</code>、<code>C(C#, CN, PC#)</code>、<code>SC(S#, C#, G)</code>。</p>
+<p>学生表 <code>S</code></p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left"><code>S#</code></th>
+<th style="text-align:left"><code>SN</code></th>
+<th style="text-align:left"><code>SA</code></th>
+<th style="text-align:left"><code>SD</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>s1</code></td>
+<td style="text-align:left">李勇</td>
+<td style="text-align:left">20</td>
+<td style="text-align:left">CS</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>s2</code></td>
+<td style="text-align:left">刘晨</td>
+<td style="text-align:left">19</td>
+<td style="text-align:left">IS</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>s3</code></td>
+<td style="text-align:left">王敏</td>
+<td style="text-align:left">18</td>
+<td style="text-align:left">MA</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>s4</code></td>
+<td style="text-align:left">张立</td>
+<td style="text-align:left">19</td>
+<td style="text-align:left">IS</td>
+</tr>
+</tbody>
+</table>
+<p>课程表 <code>C</code></p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left"><code>C#</code></th>
+<th style="text-align:left"><code>CN</code></th>
+<th style="text-align:left"><code>PC#</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>C1</code></td>
+<td style="text-align:left">数据库</td>
+<td style="text-align:left"><code>C5</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><code>C2</code></td>
+<td style="text-align:left">数学</td>
+<td style="text-align:left"></td>
+</tr>
+<tr>
+<td style="text-align:left"><code>C3</code></td>
+<td style="text-align:left">信息系统</td>
+<td style="text-align:left"><code>C1</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><code>C4</code></td>
+<td style="text-align:left">操作系统</td>
+<td style="text-align:left"><code>C6</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><code>C5</code></td>
+<td style="text-align:left">数据结构</td>
+<td style="text-align:left"><code>C7</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><code>C6</code></td>
+<td style="text-align:left">数据处理</td>
+<td style="text-align:left"></td>
+</tr>
+<tr>
+<td style="text-align:left"><code>C7</code></td>
+<td style="text-align:left">Pascal语言</td>
+<td style="text-align:left"><code>C6</code></td>
+</tr>
+</tbody>
+</table>
+<p>学生选课表 <code>SC</code></p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left"><code>S#</code></th>
+<th style="text-align:left"><code>C#</code></th>
+<th style="text-align:left"><code>G</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>s1</code></td>
+<td style="text-align:left"><code>C1</code></td>
+<td style="text-align:left">92</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>s1</code></td>
+<td style="text-align:left"><code>C2</code></td>
+<td style="text-align:left">85</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>s1</code></td>
+<td style="text-align:left"><code>C3</code></td>
+<td style="text-align:left">88</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>s2</code></td>
+<td style="text-align:left"><code>C2</code></td>
+<td style="text-align:left">90</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>s2</code></td>
+<td style="text-align:left"><code>C3</code></td>
+<td style="text-align:left">80</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2-3-投影检索">2.3 投影检索</h3>
+<p><code>SELECT-FROM-WHERE</code> 查询块中，没有 <code>WHERE</code> 子句，是单纯的投影操作。</p>
+<ul>
+<li>
+<p>例 1：检索学生的姓名，年龄。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs plsql">SELECT SN, SA<br>FROM S;<br></code></pre></td></tr></table></figure>
+<div class="note note-info">
+            <p>默认是不去重的，并不是严格意义上的投影😅。去重要用下面的<code>DISTINCT</code>。</p> 
+          </div>
+</li>
+<li>
+<p>采用 <code>DISTINCT</code> 消去 <code>SELECT</code> 结果中的重复行：</p>
+<ul>
+<li>例 2：检索学生所选修课程的课程号。<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs plsql">SELECT DISTINCT C#<br>FROM SC;<br></code></pre></td></tr></table></figure>
+</li>
+</ul>
+</li>
+</ul>
+<h3 id="2-4-选取检索">2.4 选取检索</h3>
+<p>由 <code>WHERE</code> 子句指出查询条件。检索条件可以包括如下运算符：</p>
+<ul>
+<li>
+<p>比较运算符：<code>=</code>, <code>&lt;&gt;</code> (<code>!=</code>), <code>&gt;</code>, <code>&gt;=</code>, <code>&lt;</code>, <code>&lt;=</code></p>
+<div class="note note-success">
+            <p><code>&lt;&gt;</code>和<code>!=</code>都表示不等于。</p> 
+          </div>
+</li>
+<li>
+<p>布尔运算符：<code>AND</code>, <code>OR</code>, <code>NOT</code></p>
+</li>
+<li>
+<p>括号：<code>()</code></p>
+</li>
+<li>
+<p>例 1：检索选修 <code>C2</code> 课程的所有学生的学号和成绩。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs plsql">SELECT S#, G<br>FROM SC<br>WHERE C# = &#x27;C2&#x27;;<br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p>例 2：检索选修 <code>C1</code> 或 <code>C2</code> 且成绩高于 70 分（含 70 分）的学生学号、课程号和成绩。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs plsql">SELECT S#, C#, G<br>FROM SC<br>WHERE (C# = &#x27;C1&#x27; OR C# = &#x27;C2&#x27;) AND G &gt;= 70;<br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p>例 3：检索成绩在 70 至 85 分之间的学生学号、课程号和成绩。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs plsql">SELECT S#, C#, G<br>FROM SC<br>WHERE G BETWEEN 70 AND 85;<br></code></pre></td></tr></table></figure>
+</li>
+</ul>
+<h3 id="2-5-排序检索">2.5 排序检索</h3>
+<p>在 <code>SELECT-FROM-WHERE</code> 查询块后接 <strong><code>ORDER BY</code></strong> 子句，将结果按指定列排序：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs plsql">ORDER BY &lt;列名&gt; [ASC | DESC]<br></code></pre></td></tr></table></figure>
+<ul>
+<li>
+<p><code>ASC</code> 为升序；<code>DESC</code> 为降序，缺省为升序；</p>
+</li>
+<li>
+<p>可以是单列排序或多列排序；</p>
+</li>
+<li>
+<p>该子句在 <code>SELECT</code> 语句中作为最后一个子句出现。</p>
+</li>
+<li>
+<p>例 1：检索全体学生信息，并按系号升序，同一个系按年龄降序排列。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs plsql">SELECT *<br>FROM S<br>ORDER BY SD, SA DESC;<br></code></pre></td></tr></table></figure>
+</li>
+</ul>
+<h3 id="2-6-连表检索">2.6 连表检索</h3>
+<p>将多个<strong>相互关联</strong>的表按照一定条件连接起来，实现多表数据检索。<code>SELECT-FROM-WHERE</code> 语句块结构如下：</p>
+<ul>
+<li><strong><code>SELECT</code></strong>——指明选取的列名（来自多个表）；</li>
+<li><strong><code>FROM</code></strong>——指明<strong>要进行连接的表名</strong>；</li>
+<li><strong><code>WHERE</code></strong>——指明<strong>连接条件</strong>（连接谓词）与<strong>选取条件</strong>。</li>
+</ul>
+<p>连接条件一般格式为：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs plsql">[&lt;表名&gt;.]&lt;列名&gt; &lt;比较运算符&gt; [&lt;表名&gt;.]&lt;列名&gt;<br></code></pre></td></tr></table></figure>
+<p>其中，<code>&lt;列名&gt;</code> 称为连接字段；<code>&lt;比较运算符&gt;</code> 主要有：<code>=</code>, <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code>, <code>!=</code>。</p>
+<ul>
+<li>例 1：检索学生张华所学课程的成绩。<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs plsql">SELECT SN, C#, G<br>FROM S, SC<br>WHERE S.S# = SC.S# AND SN = &#x27;张华&#x27;;<br></code></pre></td></tr></table></figure>
+其中 <code>S.S# = SC.S#</code> 为<strong>连表条件</strong>，<code>SN = '张华'</code> 为<strong>选取条件</strong>。</li>
+</ul>
+<div class="note note-info">
+            <p>如果连接的表中有属性名相同，要用表名作前缀加以区分（如 <code>S.S# = SC.S#</code>）。此外，示例中的 <code>'张华'</code> 为课件例题用名（不在 2.2 节 <code>S</code> 表示例数据中）。</p> 
+          </div>
+<h4 id="1-表自身的连接">1. 表自身的连接</h4>
+<p>通过定义别名，将一个表看成两个表，进行连接。</p>
+<ul>
+<li>例 2：检索所有比李勇年龄大的学生姓名、年龄。<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs plsql">SELECT X.SN, X.SA<br>FROM S X, S Y<br>WHERE X.SA &gt; Y.SA AND Y.SN = &#x27;李勇&#x27;;<br></code></pre></td></tr></table></figure>
+</li>
+</ul>
+<h4 id="2-外连接">2. 外连接</h4>
+<p>在连接谓词某一边加 <code>(*)</code> 或 <code>(+)</code>，则逻辑上为 <code>*</code> 所在边的表增加了一个空行。它可以与另一个表中所有不满足连接条件的元组进行连接，使这些元组能够输出。</p>
+<ul>
+<li>例 3：检索所有学生的全部信息。<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs plsql">SELECT S.S#, SN, SA, SD, C#, G<br>FROM S, SC<br>WHERE S.S# = SC.S#(*);<br></code></pre></td></tr></table></figure>
+</li>
+</ul>
+<h3 id="2-7-子查询嵌套检索">2.7 子查询嵌套检索</h3>
+<p><strong><code>WHERE</code> 子句</strong>中可以包含另一个查询块，该查询块称为<strong>子查询</strong>或<strong>嵌套查询</strong>，包含子查询的语句称为<strong>外部查询</strong>。外部查询利用子查询来获取检索条件的条件值，检索条件根据子查询的结果来确定外部查询的结果数据。</p>
+<p>子查询按照与外部查询的联系不同，分为两类：</p>
+<ul>
+<li>普通子查询：与外部查询无关，可单独执行得一组值。</li>
+<li>相关子查询：把外查询的列值作为检索条件的条件值。</li>
+</ul>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs plsql">SELECT ...<br>FROM A<br>WHERE A.a = (<br>    SELECT a<br>    FROM B<br>    WHERE ...<br>);<br></code></pre></td></tr></table></figure>
+<h4 id="1-涉及同一个表的子查询与单值-多值比较">1. 涉及同一个表的子查询与单值 / 多值比较</h4>
+<ul>
+<li>
+<p>如果子查询返回单值，可以直接用比较运算符 <code>=</code>, <code>&lt;&gt;</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>&lt;</code>, <code>&lt;=</code> 等连接子查询。</p>
+</li>
+<li>
+<p>如果子查询返回一组值，则必须在比较运算符和子查询之间插入 <code>ANY</code>、<code>ALL</code> 等操作符。</p>
+</li>
+<li>
+<p>例 1：检索与李勇同岁的学生姓名。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs plsql">SELECT SN<br>FROM S<br>WHERE S.SA = (<br>    SELECT SA FROM S<br>    WHERE SN = &#x27;李勇&#x27;<br>);<br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p>例 2：检索选修 <code>C2</code> 课程的学生姓名。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs plsql">SELECT SN<br>FROM S<br>WHERE S# = ANY (<br>    SELECT S# FROM SC<br>    WHERE C# = &#x27;C2&#x27;<br>);<br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p>例 3：检索选修 <code>C2</code> 课程的成绩最高的学生学号。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs plsql">SELECT S#<br>FROM SC<br>WHERE C# = &#x27;C2&#x27; AND G &gt;= ALL (<br>    SELECT G FROM SC<br>    WHERE C# = &#x27;C2&#x27;<br>);<br></code></pre></td></tr></table></figure>
+</li>
+</ul>
+<h4 id="2-用-IN-和-NOT-IN-检索">2. 用 <code>IN</code> 和 <code>NOT IN</code> 检索</h4>
+<ul>
+<li>
+<p><code>IN</code> 在嵌套子查询中最常使用，可代替 <code>= ANY</code>，是集合运算中的“<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∈</mo></mrow><annotation encoding="application/x-tex">\in</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mrel">∈</span></span></span></span>”运算。</p>
+</li>
+<li>
+<p><code>NOT IN</code> 表示不在集合中，与 <code>!= ALL</code> 相同。</p>
+</li>
+<li>
+<p>例 4：检索选修 <code>C2</code> 课程的学生姓名。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs plsql">SELECT SN<br>FROM S<br>WHERE S# IN (<br>    SELECT S# FROM SC<br>    WHERE C# = &#x27;C2&#x27;<br>);<br></code></pre></td></tr></table></figure>
+</li>
+</ul>
+<h4 id="3-用-EXISTS-和-NOT-EXISTS-检索">3. 用 <code>EXISTS</code> 和 <code>NOT EXISTS</code> 检索</h4>
+<ul>
+<li>
+<p><code>EXISTS</code> 表示存在量词“<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∃</mi></mrow><annotation encoding="application/x-tex">\exists</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">∃</span></span></span></span>”。表达式 <strong><code>EXISTS (子查询)</code></strong> 当且仅当<strong>子查询结果为非空</strong>时为真。</p>
+</li>
+<li>
+<p><code>NOT EXISTS</code> 表示“不存在”；表达式 <strong><code>NOT EXISTS (子查询)</code></strong> 在<strong>子查询结果为空</strong>时为真。</p>
+</li>
+<li>
+<p>例 5：检索选修 <code>C2</code> 课程的学生姓名。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs plsql">SELECT SN<br>FROM S<br>WHERE EXISTS (<br>    SELECT * FROM SC<br>    WHERE S# = S.S# AND C# = &#x27;C2&#x27;<br>);<br></code></pre></td></tr></table></figure>
+</li>
+</ul>
+<h4 id="4-用-NOT-EXISTS-表达全称量词（-forall）">4. 用 <code>NOT EXISTS</code> 表达全称量词（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∀</mi></mrow><annotation encoding="application/x-tex">\forall</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">∀</span></span></span></span>）</h4>
+<p>任何一个带有全称量词的谓词总可以转换为等价的带存在量词的谓词：</p>
+<p class="katex-block "><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo stretchy="false">(</mo><mi mathvariant="normal">∀</mi><mi>x</mi><mo stretchy="false">)</mo><mi>P</mi><mo>≡</mo><mi mathvariant="normal">¬</mi><mo stretchy="false">(</mo><mi mathvariant="normal">∃</mi><mi>x</mi><mo stretchy="false">(</mo><mi mathvariant="normal">¬</mi><mi>P</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(\forall x) P \equiv \neg (\exists x (\neg P))
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">∀</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≡</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">¬</span><span class="mopen">(</span><span class="mord">∃</span><span class="mord mathnormal">x</span><span class="mopen">(</span><span class="mord">¬</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mclose">))</span></span></span></span></span></p>
+<ul>
+<li>
+<p>例 6：检索选修所有课程的学生姓名。
+本题等价于“检索这样的学生的姓名，不存在他不选修的课程”。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs plsql">SELECT SN<br>FROM S<br>WHERE NOT EXISTS (<br>    SELECT * FROM C<br>    WHERE NOT EXISTS (<br>        SELECT * FROM SC<br>        WHERE S# = S.S# AND C# = C.C#<br>    )<br>);<br></code></pre></td></tr></table></figure>
+</li>
+</ul>
+<p><img src="/2026/12/03/buaa-db-ch3/image-2.webp" srcset="/img/loading.gif" lazyload alt="双重 NOT EXISTS 表达全称量词的嵌套结构"></p>
+<h4 id="5-用-NOT-EXISTS-表达蕴涵">5. 用 <code>NOT EXISTS</code> 表达蕴涵</h4>
+<p>根据逻辑等价式 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>→</mo><mi>q</mi><mo>≡</mo><mi mathvariant="normal">¬</mi><mi>p</mi><mo>∨</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">p \to q \equiv \neg p \lor q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6582em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≡</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.75em;vertical-align:-0.1944em;"></span><span class="mord">¬</span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∨</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span>，可得：</p>
+<p class="katex-block "><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo stretchy="false">(</mo><mi mathvariant="normal">∀</mi><mi>y</mi><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>p</mi><mo>→</mo><mi>q</mi><mo stretchy="false">)</mo><mo>≡</mo><mi mathvariant="normal">¬</mi><mo stretchy="false">(</mo><mi mathvariant="normal">∃</mi><mi>y</mi><mo stretchy="false">(</mo><mi mathvariant="normal">¬</mi><mo stretchy="false">(</mo><mi>p</mi><mo>→</mo><mi>q</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>≡</mo><mi mathvariant="normal">¬</mi><mo stretchy="false">(</mo><mi mathvariant="normal">∃</mi><mi>y</mi><mo stretchy="false">(</mo><mi mathvariant="normal">¬</mi><mo stretchy="false">(</mo><mi mathvariant="normal">¬</mi><mi>p</mi><mo>∨</mo><mi>q</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>≡</mo><mi mathvariant="normal">¬</mi><mi mathvariant="normal">∃</mi><mi>y</mi><mo stretchy="false">(</mo><mi>p</mi><mo>∧</mo><mi mathvariant="normal">¬</mi><mi>q</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(\forall y)(p \to q) \equiv \neg (\exists y (\neg (p \to q))) \equiv \neg (\exists y (\neg (\neg p \lor q))) \equiv \neg \exists y (p \land \neg q)
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">∀</span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose">)</span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≡</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">¬</span><span class="mopen">(</span><span class="mord">∃</span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mopen">(</span><span class="mord">¬</span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mclose">)))</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≡</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">¬</span><span class="mopen">(</span><span class="mord">∃</span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mopen">(</span><span class="mord">¬</span><span class="mopen">(</span><span class="mord">¬</span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∨</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mclose">)))</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≡</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">¬∃</span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∧</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">¬</span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mclose">)</span></span></span></span></span></p>
+<ul>
+<li>
+<p>例 7：检索至少选修了学生 <code>S2</code> 选修的全部课程的学生学号。
+本题用蕴涵表达：“检索这样学生的学号，对于任意课程，只要 S2 选修，他就选修。”
+本题等价于“检索这样学生的学号，不存在 S2 选修而他没有选修的课程”。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs plsql">SELECT DISTINCT S#<br>FROM SC SCX<br>WHERE NOT EXISTS (<br>    SELECT * FROM SC SCY<br>    WHERE SCY.S# = &#x27;S2&#x27; AND NOT EXISTS (<br>        SELECT * FROM SC SCZ<br>        WHERE S# = SCX.S# AND C# = SCY.C#<br>    )<br>);<br></code></pre></td></tr></table></figure>
+</li>
+</ul>
+<p><img src="/2026/12/03/buaa-db-ch3/image-3.webp" srcset="/img/loading.gif" lazyload alt="双重 NOT EXISTS 表达逻辑蕴涵的嵌套结构"></p>
+<div class="note note-primary">
+            <p>双重 <code>NOT EXISTS</code> 是 SQL 查询的核心难点：外层 <code>NOT EXISTS</code> 对应全称否定的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">¬</mi><mi mathvariant="normal">∃</mi></mrow><annotation encoding="application/x-tex">\neg \exists</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">¬∃</span></span></span></span>，内层 <code>NOT EXISTS</code>（例 6）或 <code>p AND NOT EXISTS</code>（例 7）对应被否定掉的反例条件（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">¬</mi><mi>P</mi></mrow><annotation encoding="application/x-tex">\neg P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">¬</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> 或 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>∧</mo><mi mathvariant="normal">¬</mi><mi>q</mi></mrow><annotation encoding="application/x-tex">p \land \neg q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.75em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∧</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord">¬</span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span>）。</p> 
+          </div>
+<h3 id="2-8-并、差、交检索">2.8 并、差、交检索</h3>
+<ul>
+<li>
+<p>并、差、交的 SQL 运算符：</p>
+<ul>
+<li>并：<code>UNION</code></li>
+<li>差：<code>MINUS</code></li>
+<li>交：<code>INTERSECT</code></li>
+</ul>
+</li>
+<li>
+<p>相容性要求：并、差、交检索的<strong>操作对象必须是相容的</strong>，是<strong>同类关系</strong>，即必须有相同数量的属性列，且相应属性列的域也必须相同。</p>
+</li>
+<li>
+<p>例 1：检索选修了 <code>C1</code> 或 <code>C2</code> 课程的学生学号。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs plsql">SELECT S# FROM SC WHERE C# = &#x27;C1&#x27;<br>UNION<br>SELECT S# FROM SC WHERE C# = &#x27;C2&#x27;;<br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p>例 2：检索无人选修的课程号和名称。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs plsql">SELECT C#, CN FROM C<br>WHERE C# IN (<br>    SELECT C# FROM C<br>    MINUS<br>    SELECT DISTINCT C# FROM SC<br>);<br></code></pre></td></tr></table></figure>
+</li>
+</ul>
+<h3 id="2-9-库（集）函数检索">2.9 库（集）函数检索</h3>
+<p>常用库（集）函数：</p>
+<ul>
+<li><code>COUNT()</code>：按列值计个数，<code>COUNT(*)</code> 对行计数；</li>
+<li><code>SUM()</code>：对数值列求总和；</li>
+<li><code>AVG()</code>：求数值列的平均值；</li>
+<li><code>MAX()</code>：在列中找出最大值；</li>
+<li><code>MIN()</code>：在列中找出最小值。</li>
+</ul>
+<div class="note note-primary">
+            <p>库（集）函数只能在 <code>SELECT</code> 子句以及 <code>HAVING</code> 子句中出现（不能在 <code>WHERE</code> 子句中直接使用）。</p> 
+          </div>
+<ul>
+<li>例 1：检索学生总数。<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs plsql">SELECT COUNT(*) FROM S;<br></code></pre></td></tr></table></figure>
+</li>
+<li>例 2：检索选修了课程的学生人数。<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs plsql">SELECT COUNT(DISTINCT S#) FROM SC;<br></code></pre></td></tr></table></figure>
+</li>
+<li>例 3：求学号为 <code>S4</code> 的学生的总分和平均分。<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs plsql">SELECT SUM(G), AVG(G)<br>FROM SC<br>WHERE S# = &#x27;S4&#x27;;<br></code></pre></td></tr></table></figure>
+</li>
+<li>例 4：检索选修了 <code>C1</code> 课程的学生最高分。<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs plsql">SELECT MAX(G) FROM SC WHERE C# = &#x27;C1&#x27;;<br></code></pre></td></tr></table></figure>
+</li>
+</ul>
+<h3 id="2-10-分组检索">2.10 分组检索</h3>
+<p>按属性列（列组）将关系的元组分组，<strong>每组在这些分组属性列（列组）上具有相同值</strong>，对<strong>每一组执行 <code>SELECT</code></strong> 操作。</p>
+<p>分组子句格式：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs plsql">GROUP BY &lt;列名&gt;<br>[HAVING &lt;条件表达式&gt;]    -- 分组条件<br></code></pre></td></tr></table></figure>
+<div class="note note-primary">
+            <p><code>WHERE</code> 子句与 <code>HAVING</code> 子句的区别：</p> <ul> <li><code>WHERE</code> 子句是针对“行”进行，用于去掉不符合条件的若干行；</li> <li><code>HAVING</code> 子句针对“分组”进行，必须和 <code>GROUP BY</code> 连用，用于去掉不符合条件的若干分组；</li> <li>在查询块中出现的顺序：<code>WHERE</code> — <code>GROUP BY</code> — <code>HAVING</code>。</li> </ul> 
+          </div>
+<ul>
+<li>例 1：检索至少选修三门课程的学生学号和选课门数。<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs plsql">SELECT S#, COUNT(*)<br>FROM SC<br>GROUP BY S#<br>HAVING COUNT(*) &gt;= 3;<br></code></pre></td></tr></table></figure>
+</li>
+<li>例 2：求选修四门以上课程的学生学号和总成绩（不统计不及格的课程），最后按降序列出总成绩排序名单。<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs plsql">SELECT S#, SUM(G)<br>FROM SC<br>WHERE G &gt;= 60<br>GROUP BY S#<br>HAVING COUNT(*) &gt;= 4<br>ORDER BY SUM(G) DESC;<br></code></pre></td></tr></table></figure>
+</li>
+</ul>
+<h3 id="2-11-算术表达式值的检索">2.11 算术表达式值的检索</h3>
+<ul>
+<li>
+<p><code>SELECT</code> 子句中，可包括由属性列、常数、库函数、算术运算符 <code>+</code>、<code>-</code>、<code>*</code>、<code>/</code> 等组成的算术表达式。</p>
+</li>
+<li>
+<p>检索结果数据项名可用表达式表示或用“别名”来表示。</p>
+</li>
+<li>
+<p>例 1：有职工表 <code>EMP(EMP#, EMPN, JOB, SALARY, BONUS, DEPT)</code>，要求检索所有 <code>PROGRAMMER</code> 的奖金大于工资 25% 的职工姓名和一年的总收入，并按奖金与工资之比的降序排列。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs plsql">SELECT EMPN, BONUS / SALARY BS,<br>       12 * (SALARY + BONUS) TOTAL<br>FROM EMP<br>WHERE JOB = &#x27;PROGRAMMER&#x27;<br>  AND BONUS &gt; 0.25 * SALARY<br>ORDER BY BONUS / SALARY DESC;<br></code></pre></td></tr></table></figure>
+<p>这里<code>SELECT</code>后面不写<code>BONUS/SALARY BS</code>在现代SQL中也是可以的。<s>不写甚至更符合题意。</s></p>
+</li>
+</ul>
+<h3 id="2-12-部分匹配查询">2.12 部分匹配查询</h3>
+<p>使用谓词 <code>LIKE</code> 或 <code>NOT LIKE</code>，一般形式：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs plsql">&lt;列名&gt; LIKE | NOT LIKE &lt;字符串常量&gt;<br></code></pre></td></tr></table></figure>
+<ul>
+<li>
+<p><code>&lt;列名&gt;</code> 必须为字符型或变长字符型；</p>
+</li>
+<li>
+<p><code>&lt;字符串常量&gt;</code> 可包含两个特殊符号 <strong><code>%</code></strong> 与 <strong><code>_</code></strong> ：</p>
+<ul>
+<li><code>%</code>：代表任意序列的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn></mrow><annotation encoding="application/x-tex">0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> 个或多个字符；</li>
+<li><code>_</code>：代表任意单个字符。</li>
+</ul>
+</li>
+<li>
+<p>例 1：检索所有姓刘的学生的学号、姓名。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs plsql">SELECT S#, SN<br>FROM S<br>WHERE SN LIKE &#x27;刘%&#x27;;<br></code></pre></td></tr></table></figure>
+</li>
+</ul>
+<h3 id="2-13-基于派生表的查询">2.13 基于派生表的查询</h3>
+<p>当子查询出现在 <code>FROM</code> 子句中，则子查询生成的表称为临时派生表，该表也可作为主查询的操作对象。</p>
+<ul>
+<li>例 1：检索每个学生超出自己平均成绩的课程号。<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs plsql">SELECT S#, C#<br>FROM SC, (<br>    SELECT S#, AVG(G)<br>    FROM SC<br>    GROUP BY S#<br>) AS AVG_SC(AVG_S#, AVG_G)<br>WHERE SC.S# = AVG_SC.AVG_S# AND SC.G &gt;= AVG_SC.AVG_G;<br></code></pre></td></tr></table></figure>
+</li>
+<li><code>AS</code> 关键字可以省略，但必须为派生表指定别名；</li>
+<li>如果子查询中没有库函数，则派生表可不指定列。</li>
+</ul>
+<div class="note note-info">
+            <p>原课件第 33 页该例 <code>WHERE</code> 子句末尾多了一个右括号 <code>)</code> 且点号后有空格（<code>AVG_SC. AVG_S#</code>），整理时已按标准 SQL 语法规范化。</p> 
+          </div>
+<hr>
+<h2 id="三、SQL-数据定义功能">三、SQL 数据定义功能</h2>
+<p>SQL 数据定义功能包括定义、删除、修改<strong>基本表</strong>，定义、删除<strong>视图</strong>，以及定义、删除<strong>索引</strong>：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">操作对象</th>
+<th style="text-align:left">创建</th>
+<th style="text-align:left">删除</th>
+<th style="text-align:left">修改</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">表</td>
+<td style="text-align:left"><code>Create Table</code></td>
+<td style="text-align:left"><code>Drop Table</code></td>
+<td style="text-align:left"><code>Alter Table</code></td>
+</tr>
+<tr>
+<td style="text-align:left">视图</td>
+<td style="text-align:left"><code>Create View</code></td>
+<td style="text-align:left"><code>Drop View</code></td>
+<td style="text-align:left">—</td>
+</tr>
+<tr>
+<td style="text-align:left">索引</td>
+<td style="text-align:left"><code>Create Index</code></td>
+<td style="text-align:left"><code>Drop Index</code></td>
+<td style="text-align:left">—</td>
+</tr>
+</tbody>
+</table>
+<h3 id="3-1-定义基本表">3.1 定义基本表</h3>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs plsql">CREATE TABLE &lt;表名&gt; (<br>    &lt;列名&gt; &lt;数据类型&gt; [&lt;列级完整性约束&gt;]<br>    [&#123;, &lt;列名&gt; &lt;数据类型&gt; [&lt;列级完整性约束&gt;]&#125;]<br>    [&#123;, [&lt;表级完整性约束&gt;]&#125;]<br>);<br></code></pre></td></tr></table></figure>
+<ul>
+<li>完整性约束：
+<ul>
+<li><code>NULL</code> / <code>NOT NULL</code></li>
+<li><code>UNIQUE</code></li>
+<li><code>PRIMARY KEY</code></li>
+<li><code>FOREIGN KEY</code></li>
+<li><code>CHECK</code></li>
+</ul>
+</li>
+</ul>
+<h4 id="SQL-92-的数据类型">SQL-92 的数据类型</h4>
+<ul>
+<li><code>char(n)</code>：固定长度的字符串。</li>
+<li><code>varchar(n)</code>：可变长字符串。</li>
+<li><code>int</code>：整数。</li>
+<li><code>smallint</code>：小整数类型。</li>
+<li><code>numeric(p, q)</code>：定点数共 <code>p</code> 位，小数点右边 <code>q</code> 位。</li>
+<li><code>Real</code>, <code>double precision</code>：浮点数与双精度浮点数，精度与机器有关。</li>
+<li><code>Float(n)</code>：<code>n</code> 位的精度浮点数。</li>
+<li><code>date</code>：日期（年、月、日）。</li>
+<li><code>time</code>：时间（小时、分、秒）。</li>
+<li><code>interval</code>：两个 <code>date</code> 或 <code>time</code> 类型数据之间的差。</li>
+</ul>
+<h4 id="建表示例">建表示例</h4>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><code class="hljs plsql">CREATE TABLE S (<br>    S# CHAR(5) NOT NULL UNIQUE,<br>    SN CHAR(20) NOT NULL,<br>    SA INT,<br>    SD CHAR(15),<br>    PRIMARY KEY (S#),<br>    CHECK (SA &gt;= 18 AND SA &lt;= 45)<br>);<br><br>CREATE TABLE SC (<br>    S# CHAR(5) NOT NULL,<br>    C# CHAR(5) NOT NULL,<br>    G NUMBER(4, 2),       -- 这么写100分怎么办？🤣<br>    PRIMARY KEY (S#, C#),<br>    FOREIGN KEY (S#) REFERENCES S(S#),<br>    FOREIGN KEY (C#) REFERENCES C(C#)<br>);<br></code></pre></td></tr></table></figure>
+<div class="note note-info">
+            <p>原课件第 37 页 <code>SC</code> 表中成绩列使用了 Oracle 风格的 <code>number(4,2)</code>（对应前页 SQL-92 的 <code>numeric(p,q)</code>）。</p> 
+          </div>
+<h3 id="3-2-修改、删除基本表定义">3.2 修改、删除基本表定义</h3>
+<h4 id="1-修改基本表">1. 修改基本表</h4>
+<ul>
+<li>
+<p>语法：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs plsql">ALTER TABLE &lt;表名&gt;<br>    [ADD &lt;新列名&gt; &lt;数据类型&gt; [&lt;完整性约束&gt;]]<br>    [DROP &lt;完整性约束名&gt;]<br>    [MODIFY &lt;列名&gt; &lt;数据类型&gt;];<br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p>示例：</p>
+<ul>
+<li>例 1：<code>S</code> 表增加“入学时间”属性：<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs plsql">ALTER TABLE S ADD Scome DATE;<br></code></pre></td></tr></table></figure>
+</li>
+<li>例 2：将 <code>SA</code> 的数据类型改为半字长整数：<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs plsql">ALTER TABLE S MODIFY SA SMALLINT;<br></code></pre></td></tr></table></figure>
+</li>
+</ul>
+<div class="note note-info">
+            <p><code>DROP</code>其实也可以用来删除某列。</p> 
+          </div>
+</li>
+</ul>
+<h4 id="2-删除基本表">2. 删除基本表</h4>
+<ul>
+<li>语法：<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs plsql">DROP TABLE &lt;表名&gt;;<br></code></pre></td></tr></table></figure>
+</li>
+<li>示例：<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs plsql">DROP TABLE S;<br></code></pre></td></tr></table></figure>
+</li>
+</ul>
+<h3 id="3-3-定义、删除索引">3.3 定义、删除索引</h3>
+<h4 id="1-定义索引">1. 定义索引</h4>
+<ul>
+<li>语法：<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs plsql">CREATE [UNIQUE] [CLUSTER] INDEX &lt;索引名&gt;<br>ON &lt;表名&gt; (&lt;列名&gt; [次序] [, &lt;列名&gt; [次序]] ...);<br></code></pre></td></tr></table></figure>
+</li>
+<li>示例：<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs plsql">CREATE UNIQUE INDEX Scno<br>ON SC(S# ASC, C# DESC);<br></code></pre></td></tr></table></figure>
+</li>
+</ul>
+<h4 id="2-删除索引">2. 删除索引</h4>
+<ul>
+<li>语法：<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs plsql">DROP INDEX &lt;索引名&gt;;<br></code></pre></td></tr></table></figure>
+</li>
+<li>示例：<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs plsql">DROP INDEX Stusno;<br></code></pre></td></tr></table></figure>
+</li>
+</ul>
+<hr>
+<h2 id="四、SQL-视图操作">四、SQL 视图操作</h2>
+<h3 id="4-1-定义与删除视图">4.1 定义与删除视图</h3>
+<ul>
+<li>定义视图语法：<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs plsql">CREATE VIEW &lt;视图名&gt; [(&lt;列名&gt; [, &lt;列名&gt;] ...)]<br>AS &lt;子查询&gt;<br>[WITH CHECK OPTION];<br></code></pre></td></tr></table></figure>
+</li>
+<li>示例：建立计算机系的学生视图。<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs plsql">CREATE VIEW CS_Student<br>AS<br>SELECT S#, SN, SA FROM S<br>WHERE SD = &#x27;CS&#x27;;<br></code></pre></td></tr></table></figure>
+</li>
+<li>删除视图语法：<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs plsql">DROP VIEW &lt;视图名&gt;;<br></code></pre></td></tr></table></figure>
+</li>
+</ul>
+<h3 id="4-2-查询视图与视图消解">4.2 查询视图与视图消解</h3>
+<div class="note note-primary">
+            <p>视图消解（View Resolution）：DBMS 执行对视图的查询时，从数据字典中取出视图的定义，把定义中的子查询和用户的查询结合起来，<strong>转换成等价的对基本表的查询</strong>，然后再执行修正的查询。这一转换过程称为<strong>视图消解</strong>。</p> 
+          </div>
+<h4 id="视图查询示例">视图查询示例</h4>
+<p>在计算机系学生的视图中找出年龄小于 20 岁的学生：</p>
+<ol>
+<li>创建视图：<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs plsql">CREATE VIEW CS_Student<br>AS<br>SELECT S#, SN, SA FROM S<br>WHERE SD = &#x27;CS&#x27;;<br></code></pre></td></tr></table></figure>
+</li>
+<li>在视图上查询：<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs plsql">SELECT S#, SA FROM CS_Student<br>WHERE SA &lt; 20;<br></code></pre></td></tr></table></figure>
+</li>
+<li>视图消解转换后为：<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs plsql">SELECT S#, SA FROM S<br>WHERE SD = &#x27;CS&#x27; AND SA &lt; 20;<br></code></pre></td></tr></table></figure>
+</li>
+</ol>
+<h3 id="4-3-视图的作用">4.3 视图的作用</h3>
+<ol>
+<li>能够简化用户操作：例如直接查询 <code>CS_Student</code> 视图而无需每次重复编写 <code>SD = 'CS'</code> 条件。</li>
+<li>使用户能够以多种角度看待同一数据。</li>
+<li>提供了一定程度的逻辑独立性。</li>
+<li>能够对数据提供安全保护。</li>
+</ol>
+<hr>
+<h2 id="五、SQL-数据更新">五、SQL 数据更新</h2>
+<p>SQL 数据更新包括插入数据（<code>INSERT</code>）、修改数据（<code>UPDATE</code>）和删除数据（<code>DELETE</code>）。</p>
+<h3 id="5-1-插入数据">5.1 插入数据</h3>
+<ul>
+<li>插入单个元组：<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs plsql">INSERT INTO &lt;表名&gt; [(&lt;属性列&gt; [&#123;, &lt;属性列&gt;&#125;])]<br>VALUES (&lt;值&gt; [&#123;, &lt;值&gt;&#125;]);<br></code></pre></td></tr></table></figure>
+示例：<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs plsql">INSERT INTO S VALUES (&#x27;S10&#x27;, &#x27;陈冬&#x27;, &#x27;IS&#x27;, 18);<br></code></pre></td></tr></table></figure>
+</li>
+<li>插入子查询结果：<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs plsql">INSERT INTO &lt;表名&gt; [(&lt;属性列&gt; [&#123;, &lt;属性列&gt;&#125;])]<br>&lt;子查询&gt;;<br></code></pre></td></tr></table></figure>
+示例：<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs plsql">INSERT INTO Dept_Age (Sdept, Avgage)<br>SELECT SD, AVG(SA) FROM S<br>GROUP BY SD;<br></code></pre></td></tr></table></figure>
+</li>
+</ul>
+<h3 id="5-2-修改数据">5.2 修改数据</h3>
+<ul>
+<li>语法：<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs plsql">UPDATE &lt;表名&gt;<br>SET &lt;列名&gt; = &lt;表达式&gt; [&#123;, &lt;列名&gt; = &lt;表达式&gt;&#125;]<br>[WHERE &lt;条件&gt;];<br></code></pre></td></tr></table></figure>
+</li>
+<li>例 1：将学生 <code>S1</code> 的年龄改为 22 岁。<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs plsql">UPDATE S<br>SET SA = 22<br>WHERE S# = &#x27;S1&#x27;;<br></code></pre></td></tr></table></figure>
+</li>
+</ul>
+<h3 id="5-3-删除数据">5.3 删除数据</h3>
+<ul>
+<li>语法：<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs plsql">DELETE FROM &lt;表名&gt; [WHERE &lt;条件&gt;];<br></code></pre></td></tr></table></figure>
+</li>
+<li>示例：
+<ul>
+<li>例 1：删除学号为 <code>S19</code> 的学生的记录。<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs plsql">DELETE FROM S WHERE S# = &#x27;S19&#x27;;<br></code></pre></td></tr></table></figure>
+</li>
+<li>例 2：删除所有学生的选课记录。<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs plsql">DELETE FROM SC;<br></code></pre></td></tr></table></figure>
+</li>
+<li>例 3：删除计算机系所有学生的选课记录。<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs plsql">DELETE FROM SC<br>WHERE &#x27;CS&#x27; = (<br>    SELECT SD FROM S<br>    WHERE S.S# = SC.S#<br>);<br></code></pre></td></tr></table></figure>
+</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2 id="六、SQL-数据控制功能">六、SQL 数据控制功能</h2>
+<p>SQL 的数据控制功能主要包括以下三个方面：</p>
+<ul>
+<li>定义完整性约束条件</li>
+<li>支持事务操作</li>
+<li>提供安全控制功能
+<ul>
+<li>授权：<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs plsql">GRANT &lt;权限&gt; [ON &lt;对象类型&gt; &lt;对象名&gt;]<br>TO &lt;用户&gt;;<br></code></pre></td></tr></table></figure>
+</li>
+<li>收回权限：<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs plsql">REVOKE &lt;权限&gt; [ON &lt;对象类型&gt; &lt;对象名&gt;]<br>FROM &lt;用户&gt;;<br></code></pre></td></tr></table></figure>
+</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2 id="七、空值的处理">七、空值的处理</h2>
+<h3 id="7-1-空值的运算">7.1 空值的运算</h3>
+<ul>
+<li>
+<p>空值是“不知道”或“不存在”或“无意义”的值，用 <code>NULL</code> 表示，例：<code>UPDATE S SET SD = NULL</code>。</p>
+</li>
+<li>
+<p>属性定义有 <code>NOT NULL</code> 或 <code>UNIQUE</code> 约束以及主属性，都不可取空值。</p>
+</li>
+<li>
+<p>空值与另一个值的算术运算结果为 <code>NULL</code>，与另一个值的比较运算结果为 <code>UNKNOWN</code>。</p>
+</li>
+<li>
+<p><code>(TRUE, FALSE, UNKNOWN)</code> 的三值逻辑（空值的 <code>AND</code>、<code>OR</code>、<code>NOT</code> 运算真值表）：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">逻辑表达式</th>
+<th style="text-align:center">值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>T AND U</code>, <code>U AND U</code></td>
+<td style="text-align:center"><code>U</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><code>F AND U</code></td>
+<td style="text-align:center"><code>F</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><code>F OR U</code>, <code>U OR U</code></td>
+<td style="text-align:center"><code>U</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><code>T OR U</code></td>
+<td style="text-align:center"><code>T</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><code>NOT U</code></td>
+<td style="text-align:center"><code>U</code></td>
+</tr>
+</tbody>
+</table>
+</li>
+</ul>
+<h3 id="7-2-空值的检索">7.2 空值的检索</h3>
+<ul>
+<li>
+<p>空值的判断：判断属性是否为空值，用 <strong><code>IS NULL</code></strong> 或 <strong><code>IS NOT NULL</code></strong> 来表示。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs plsql">SELECT *<br>FROM S<br>WHERE SD IS NULL;<br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p>检索过滤原则：在检索操作中，只有使 <code>WHERE</code> 和 <code>HAVING</code> 子句中的条件为 <code>TRUE</code> 的元组才被输出。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs plsql">-- 例：检索 C01 课程成绩不及格的学生学号<br>SELECT S#<br>FROM SC<br>WHERE C# = &#x27;C01&#x27; AND G &lt; 60;<br></code></pre></td></tr></table></figure>
+<div class="note note-primary">
+            <p>上述查询中，缺考的学生（成绩为 <code>NULL</code>）将不被输出，因为 <code>NULL &lt; 60</code> 的比较结果为 <code>UNKNOWN</code>，而不是 <code>TRUE</code>。</p> 
+          </div>
+</li>
+</ul>
+<hr>
+<h2 id="八、嵌入式-SQL">八、嵌入式 SQL</h2>
+<h3 id="8-1-嵌入式-SQL-的意义">8.1 嵌入式 SQL 的意义</h3>
+<ul>
+<li>嵌入式 SQL 把 SQL 语句嵌入到高级语言中；</li>
+<li>嵌入式 SQL 把 SQL 的最佳特性与程序设计语言的最佳特性（如过程处理能力）结合起来，使 SQL 功能更强，灵活性更强。</li>
+</ul>
+<h3 id="8-2-嵌入式-SQL-程序示例">8.2 嵌入式 SQL 程序示例</h3>
+<p>下图展示了一个连接 PostgreSQL 数据库、以 C 语言为宿主语言的嵌入式 SQL 程序示例及三大核心机制：</p>
+<ol>
+<li>前缀区分：在 SQL 语句前加前缀 <code>EXEC SQL</code>，区分 SQL 语句与主语言语句；</li>
+<li>游标协调：通过游标协调 SQL（一次一集合）与主语言（一次一记录）之间操作方式；</li>
+<li>数据交换：通过主变量（主语言程序变量）交换数据。</li>
+</ol>
+<p><img src="/2026/12/03/buaa-db-ch3/image-4.webp" srcset="/img/loading.gif" lazyload alt="嵌入式 SQL 程序示例与三大机制标注"></p>
+<p>对应程序源码如下：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span><br><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdlib.h&gt;</span></span><br><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;string.h&gt;</span></span><br><br>EXEC SQL BEGIN DECLARE SECTION;<br><span class="hljs-type">int</span> var_c1;<br><span class="hljs-type">char</span> var_c2[<span class="hljs-number">21</span>] = &#123; <span class="hljs-number">0x00</span> &#125;;<br>EXEC SQL END DECLARE SECTION;<br><br><span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">(<span class="hljs-type">int</span> argc, <span class="hljs-type">char</span>* argv[])</span><br>&#123;<br>    <span class="hljs-comment">/* 步骤1: 建立连接 */</span><br>    EXEC SQL WHENEVER SQLERROR SQLPRINT;  <span class="hljs-comment">/* 声明异常发生时的处理动作统一为打印消息 */</span><br>    EXEC SQL CONNECT TO postgres@localhost:<span class="hljs-number">5432</span> USER postgres/xxxx;  <span class="hljs-comment">/* 指定连接的目标数据库，用户名，密码 */</span><br><br>    <span class="hljs-comment">/* 步骤2: 利用游标执行查询 */</span><br>    EXEC SQL DECLARE foo_bar CURSOR FOR SELECT c1, c2 FROM tb1;  <span class="hljs-comment">/* 声明一个游标使之用于执行SELECT文 */</span><br>    EXEC SQL OPEN foo_bar;                                       <span class="hljs-comment">/* 打开游标从而使SELECT文被执行 */</span><br>    EXEC SQL FETCH foo_bar INTO :var_c1, :var_c2;                <span class="hljs-comment">/* 获取一行数据 */</span><br><br>    <span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;C1: %d, C2: %s\n&quot;</span>, var_c1, var_c2);<br>    EXEC SQL CLOSE foo_bar;                                      <span class="hljs-comment">/* 关闭所打开的游标 */</span><br><br>    <span class="hljs-comment">/* 步骤3: 关闭连接 */</span><br>    EXEC SQL DISCONNECT CURRENT;<br><br>    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;<br>&#125;<br></code></pre></td></tr></table></figure>
+<h3 id="8-3-嵌入式-SQL-的处理">8.3 嵌入式 SQL 的处理</h3>
+<ul>
+<li>对于嵌入式 SQL，DBMS 多采用<strong>预编译</strong>方法进行处理：
+<ul>
+<li>把嵌入在程序中的 <strong>SQL 语句翻译为高级语言（主语言）源码</strong>，然后按主语言的通常方式<strong>进行编译、连接</strong>形成可执行代码。</li>
+</ul>
+</li>
+<li>动态 SQL 允许在<strong>程序运行过程中“临时”组装 SQL 语句</strong>。</li>
+</ul>
+<hr>
+<blockquote>
+<p>上一章：<a href="/2026/12/02/buaa-db-ch2/">BUAA DB 第二章：关系数据库</a> ｜ <a href="/db/">BUAA DB 专栏导航</a> ｜ 下一章：<a href="/2026/12/04/buaa-db-ch4/">BUAA DB 第四章：数据库保护</a></p>
+<p>配套资料：<a target="_blank" rel="noopener" href="https://github.com/wv-ce/BUAA_DB">BUAA_DB GitHub 仓库</a> ｜ <a target="_blank" rel="noopener" href="https://github.com/wv-ce/BUAA_DB/tree/main/%E4%BD%9C%E4%B8%9A">平时作业解答</a> ｜ <a target="_blank" rel="noopener" href="https://github.com/wv-ce/BUAA_DB/blob/main/%E5%BE%80%E5%B9%B4%E9%A2%98%E8%A7%A3%E7%AD%94/2022-2023%E6%9C%9F%E6%9C%AB%E8%A7%A3%E7%AD%94.pdf">2022–2023 期末解答 PDF</a></p>
+</blockquote>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/BUAA-DB/" class="category-chain-item">BUAA DB</a>
+  
+  
+    <span>></span>
+    
+  <a href="/categories/BUAA-DB/%E7%90%86%E8%AE%BA%E7%AC%94%E8%AE%B0/" class="category-chain-item">理论笔记</a>
+  
+  
+
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/BUAA-DB/" class="print-no-link">#BUAA DB</a>
+      
+        <a href="/tags/SQL/" class="print-no-link">#SQL</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>BUAA DB 第三章：关系数据库标准语言 SQL</div>
+      <div>https://wv-ce.github.io/2026/12/03/buaa-db-ch3/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>wv-ce</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月3日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/2026/12/04/buaa-db-ch4/" title="BUAA DB 第四章：数据库保护">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">BUAA DB 第四章：数据库保护</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/12/02/buaa-db-ch2/" title="BUAA DB 第二章：关系数据库">
+                        <span class="hidden-mobile">BUAA DB 第二章：关系数据库</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <span>© 2024 wv-ce</span> <i class="iconfont icon-love"></i> <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

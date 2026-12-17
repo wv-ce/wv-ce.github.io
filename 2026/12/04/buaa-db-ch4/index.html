@@ -1,0 +1,1137 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="wv-ce">
+  <meta name="keywords" content="wv-ce,博客,技术,随笔">
+  
+    <meta name="description" content="北航数据库系统原理第四章笔记：数据库安全性控制（DAC&#x2F;MAC）、完整性约束、触发器与审计。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="BUAA DB 第四章：数据库保护">
+<meta property="og:url" content="https://wv-ce.github.io/2026/12/04/buaa-db-ch4/index.html">
+<meta property="og:site_name" content="wv-ce">
+<meta property="og:description" content="北航数据库系统原理第四章笔记：数据库安全性控制（DAC&#x2F;MAC）、完整性约束、触发器与审计。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/04/buaa-db-ch4/image.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/04/buaa-db-ch4/image-1.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/04/buaa-db-ch4/image-2.webp">
+<meta property="article:published_time" content="2026-12-04T10:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-17T10:04:07.555Z">
+<meta property="article:author" content="wv-ce">
+<meta property="article:tag" content="BUAA DB">
+<meta property="article:tag" content="数据库保护">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wv-ce.github.io/2026/12/04/buaa-db-ch4/image.webp">
+  
+  
+  
+  <title>BUAA DB 第四章：数据库保护 - wv-ce</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/KaTeX/0.16.2/katex.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"wv-ce.github.io","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>Fluid</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="BUAA DB 第四章：数据库保护"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-04 10:00" pubdate>
+          2026年12月4日 上午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          6.6k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          55 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">BUAA DB 第四章：数据库保护</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <blockquote>
+<p>对应课件 <code>db_b_4.pdf</code>（第四章 数据库保护）。</p>
+</blockquote>
+<hr>
+<h2 id="一、数据库安全性控制">一、数据库安全性控制</h2>
+<h3 id="1-1-数据库系统的安全性">1.1 数据库系统的安全性</h3>
+<p>数据库的安全性是指保护数据库以<strong>防止不合法的使用所造成的数据泄漏、更改和破坏</strong>。它包括两个方面的含义：</p>
+<ol>
+<li>向授权用户提供可靠的信息服务；</li>
+<li>拒绝对数据的非授权存取访问请求，保证数据的可用性、完整性和一致性，进而保护数据库所有者和使用者的合法权益。</li>
+</ol>
+<h3 id="1-2-计算机系统安全模型与控制技术">1.2 计算机系统安全模型与控制技术</h3>
+<p>包含数据库系统的计算机系统安全模型如下图所示，涵盖用户标识和认证、存取控制与审计、操作系统与网络安全、数据加密四个层次：</p>
+<p><img src="/2026/12/04/buaa-db-ch4/image.webp" srcset="/img/loading.gif" lazyload alt="包含数据库系统的计算机系统安全模型"></p>
+<p>数据库安全性控制常用技术包括：</p>
+<ul>
+<li>用户标识与认证</li>
+<li>访问控制（存取控制）</li>
+<li>审计</li>
+<li>加密技术</li>
+<li>推理的控制</li>
+<li>隐通道分析技术</li>
+</ul>
+<h3 id="1-3-用户标识与鉴别">1.3 用户标识与鉴别</h3>
+<p><strong>用户标识和认证</strong>是系统提供的<strong>最外层</strong>安全保护措施：</p>
+<ul>
+<li><strong>标识</strong>（Identification）：是指系统采用一定的方式标识其用户或应用程序的名字或身份。</li>
+<li><strong>认证</strong>（Authentication）：是指系统在用户或应用程序登录时判断其是否为合法的授权用户。</li>
+<li>常用的方法是采用用户名和口令。</li>
+</ul>
+<h3 id="1-4-存取控制与方法分类">1.4 存取控制与方法分类</h3>
+<p><strong>存取控制</strong>确保合法用户按照指定的权限使用 DBMS 和访问数据，而非法用户或不具有相关权限的用户则不能。</p>
+<p>存取控制机制主要包括两个部分（两者一起组成了 DBMS 的<strong>安全子系统</strong>）：</p>
+<ol>
+<li><strong>用户权限定义</strong>：将用户权限记录到数据字典中，形成安全规则或授权规则。</li>
+<li><strong>合法权限检查</strong>：每当用户发出数据库操作请求后，DBMS 根据数据字典中的安全规则进行合法权限检查，决定是否接受用户的操作请求。</li>
+</ol>
+<h4 id="存取控制方法分类">存取控制方法分类</h4>
+<ul>
+<li><strong>自主存取控制</strong>（Discretionary Access Control，简称 DAC）：用户对于不同的数据对象拥有不同的存取权限，不同的用户对同一对象也有不同的权限，而且<strong>用户还可以将其拥有的权限转授给其他用户</strong>。</li>
+<li><strong>强制存取控制</strong>（Mandatory Access Control，简称 MAC）：每一个数据对象被标以一定的密级，每一个用户也被授予某一个级别的许可证。<strong>对于任一个对象，只有具有合法许可证的用户才可以存取</strong>。</li>
+</ul>
+<h3 id="1-5-自主存取控制（DAC）">1.5 自主存取控制（DAC）</h3>
+<p><strong>根据预先定义的用户权限进行存取控制</strong>。<strong>用户权限</strong>是指用户对数据对象允许执行的操作类型，<strong>由数据对象和操作类型两个要素组成</strong>。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">层次</th>
+<th style="text-align:left">数据对象</th>
+<th style="text-align:left">操作类型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">模式</td>
+<td style="text-align:left">模式</td>
+<td style="text-align:left">建立、修改、检索</td>
+</tr>
+<tr>
+<td style="text-align:left">模式</td>
+<td style="text-align:left">外模式</td>
+<td style="text-align:left">建立、修改、检索</td>
+</tr>
+<tr>
+<td style="text-align:left">模式</td>
+<td style="text-align:left">内模式</td>
+<td style="text-align:left">建立、修改、检索</td>
+</tr>
+<tr>
+<td style="text-align:left">数据</td>
+<td style="text-align:left">表</td>
+<td style="text-align:left">检索、插入、删除、修改</td>
+</tr>
+<tr>
+<td style="text-align:left">数据</td>
+<td style="text-align:left">属性列</td>
+<td style="text-align:left">检索、插入、删除、修改</td>
+</tr>
+</tbody>
+</table>
+<p>对于用户存取权限的定义称为<strong>授权</strong>。在授权中应指明：<strong>用户名</strong>，<strong>数据对象名</strong>，<strong>允许的操作类型</strong>。</p>
+<h3 id="1-6-基于角色存取控制（RBAC）">1.6 基于角色存取控制（RBAC）</h3>
+<ul>
+<li><strong>角色是一组相关权限的集合</strong>，将<strong>角色授予用户</strong>就可以实现权限分配，用户访问时根据所拥有的角色权限进行存取控制——RBAC（Role-Based Access Control）。</li>
+<li>使用角色控制用户对数据对象的权限，可以大大简化权限的管理。</li>
+</ul>
+<p><img src="/2026/12/04/buaa-db-ch4/image-1.webp" srcset="/img/loading.gif" lazyload alt="基于角色的存取控制（RBAC）示意图"></p>
+<h3 id="1-7-SQL-的数据安全性控制">1.7 SQL 的数据安全性控制</h3>
+<p>在 SQL 中可以授予用户两类权限：</p>
+<ul>
+<li>用户级权限：是数据库管理员<strong>为每个用户授予的特定权限</strong>，是对用户<strong>使用整个数据库权限的限定</strong>。与整个数据库相关，与数据库中具体的关系无关。</li>
+<li>关系级权限：是数据库管理员或数据库对象的拥有者为用户授予的<strong>与关系或视图有关的权限</strong>。这种权限是对用户<strong>使用关系和视图权限的限定</strong>。</li>
+</ul>
+<h4 id="1-用户级权限与角色的授予与收回">1. 用户级权限与角色的授予与收回</h4>
+<p>在 SQL 语言中，通过 <strong><code>GRANT</code> 语句</strong>授予用户用户级权限或角色，其语法格式为：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs plsql">GRANT &lt;用户级权限&gt;|&lt;角色&gt; [&#123;, &lt;用户级权限&gt;|&lt;角色&gt;&#125;]<br>TO &lt;用户名&gt;|&lt;角色&gt;|public [&#123;, &lt;用户名&gt;|&lt;角色&gt;&#125;]<br>[WITH GRANT OPTION];<br></code></pre></td></tr></table></figure>
+<ul>
+<li><code>public</code>：数据库中的全部用户。</li>
+<li><code>WITH GRANT OPTION</code>：允许被授权的用户将指定的用户级权限或角色授予其他用户。</li>
+</ul>
+<p>当要取消一个用户或角色的权限时，可以使用 <strong><code>REVOKE</code> 语句</strong>将其收回：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs plsql">REVOKE &lt;用户级权限&gt;|&lt;角色&gt; [&#123;, &lt;用户级权限&gt;|&lt;角色&gt;&#125;]<br>FROM &lt;用户名&gt;|&lt;角色&gt;|public [&#123;, &lt;用户名&gt;|&lt;角色&gt;&#125;];<br></code></pre></td></tr></table></figure>
+<p>示例：</p>
+<ul>
+<li>为用户授予用户级权限：<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs plsql">GRANT CREATE SESSION TO SCOTT;<br></code></pre></td></tr></table></figure>
+</li>
+<li>将权限授予角色：<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs plsql">GRANT CREATE TABLE TO Student_role;<br></code></pre></td></tr></table></figure>
+</li>
+<li>取消用户 <code>SCOTT</code> 的 <code>CREATE TABLE</code> 权限：<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs plsql">REVOKE CREATE TABLE FROM SCOTT;<br></code></pre></td></tr></table></figure>
+</li>
+</ul>
+<h4 id="2-关系级权限的授予与收回">2. 关系级权限的授予与收回</h4>
+<p>DBA 和数据库对象所有者将这些数据库对象上的部分或全部权限授予其他用户，语法格式为：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs plsql">GRANT ALL | &lt;权限&gt; [&#123;, &lt;权限&gt;&#125;]<br>ON &lt;表名&gt; | &lt;视图名&gt; [&#123;, &lt;表名&gt; | &lt;视图名&gt;&#125;]<br>TO &#123;&lt;用户&gt; [&#123;, &lt;用户&gt;&#125;] | public&#125;<br>[WITH GRANT OPTION];<br></code></pre></td></tr></table></figure>
+<p>回收权限语法格式为：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs plsql">REVOKE ALL | &lt;表级权限&gt; [&#123;, &lt;表级权限&gt;&#125;]<br>ON &lt;表名&gt; | &lt;视图名&gt; [&#123;, &lt;表名&gt; | &lt;视图名&gt;&#125;]<br>FROM &#123;&lt;用户&gt; [&#123;, &lt;用户&gt;&#125;] | PUBLIC&#125;;<br></code></pre></td></tr></table></figure>
+<div class="note note-primary">
+            <p>级联收回原则：收回权限时，若该用户已将权限授予其他用户，则也一并收回。<s>用户级权限不遵循。</s></p> 
+          </div>
+<p>示例：</p>
+<ul>
+<li>授予用户 <code>Liming</code> 在 <code>Student</code> 表上的权限（并允许转授）：<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs plsql">GRANT SELECT, UPDATE ON Student<br>TO Liming<br>WITH GRANT OPTION;<br></code></pre></td></tr></table></figure>
+</li>
+<li>将 <code>Student</code> 表上的全部权限授予全体用户：<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs plsql">GRANT ALL ON Student TO PUBLIC;<br></code></pre></td></tr></table></figure>
+</li>
+<li>收回 <code>Liming</code> 对 <code>Student</code> 表的全部权限：<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs plsql">REVOKE ALL ON Student FROM Liming;<br></code></pre></td></tr></table></figure>
+</li>
+</ul>
+<div class="note note-info">
+            <p>原课件第 16 页第 1 条示例文字描述为“授予用户 Liming 在 Student 表上的 Select 和 Insert 权限”，而下方所给 SQL 代码为 <code>Grant Select , Update On Student To Liming With Grant Option;</code>。</p> 
+          </div>
+<h3 id="1-8-强制存取方法（MAC）">1.8 强制存取方法（MAC）</h3>
+<p>在 MAC 中，DBMS 所管理的<strong>全部实体被分为主体和客体两类</strong>：</p>
+<ul>
+<li><strong>主体</strong>：是系统中的活动实体，既包括 DBMS 所管理的<strong>实际用户</strong>，也包括<strong>代表用户的各进程</strong>。</li>
+<li><strong>客体</strong>：是系统中的被动实体，是受主体操纵的，包括文件、基本表、索引、视图等。</li>
+</ul>
+<p>对于主体和客体，DBMS 为他们每个实例指定一个<strong>敏感度标记（Label）</strong>。敏感度标记被分为若干级别，如绝密、机密、秘密、公开等。<strong>主体的敏感度标记称为许可证级别</strong>，<strong>客体的敏感度标记称为密级</strong>。</p>
+<p>MAC 机制通过<strong>对比主体的 Label 和客体的 Label</strong>，最终确定主体是否能够存取客体。当某一主体以某一许可证级别注册入系统时，系统要求他对任何客体的存取必须遵循如下规则：</p>
+<div class="note note-primary">
+            <p>强制存取控制（MAC）的两条访问规则：</p> <ol> <li>读规则：仅当主体的许可证级别<strong>大于或等于</strong>客体的密级时，该主体才能<strong>读取</strong>相应的客体；</li> <li>写规则：仅当主体的许可证级别<strong>等于</strong>客体的密级时，该主体才能<strong>写</strong>相应的客体。</li> </ol> 
+          </div>
+<h3 id="1-9-数据安全性控制的其它方法">1.9 数据安全性控制的其它方法</h3>
+<ol>
+<li><strong>视图机制</strong>
+<ul>
+<li>为不同的用户定义不同的视图，可以将用户对数据的访问限制在一定的范围内。</li>
+<li>例：限制王平只能检索 <code>Student</code> 表中计算机系学生的学号和姓名。<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs plsql">CREATE VIEW CS_Student<br>AS SELECT Sno, Sname FROM Student<br>WHERE Sdept = &#x27;CS&#x27;;<br><br>GRANT SELECT ON CS_Student TO Wangping;<br></code></pre></td></tr></table></figure>
+</li>
+</ul>
+</li>
+<li>审计（Auditing）
+<ul>
+<li><strong>把用户对数据库的所有操作都自动记录下来放入审计日志中</strong>。DBA 可以利用审计跟踪的信息，重现导致数据库现有状况的一系列事件，找出非法存取数据的人、时间和内容等。</li>
+</ul>
+</li>
+<li>数据加密
+<ul>
+<li><strong>防止数据库中数据在存储和传输中失密</strong>。加密的基本思想是根据一定的算法将原始数据（明文）变换为不可识别的格式（密文），从而使得不知道解密算法的人无法获知数据的内容。</li>
+</ul>
+</li>
+</ol>
+<h3 id="1-10-可信计算机系统评测标准">1.10 可信计算机系统评测标准</h3>
+<ul>
+<li>TCSEC（Trusted Computer System Evaluation Criteria）：1985 年，美国国防部制定了可信计算机评估标准 <strong>TCSEC</strong>。</li>
+<li>TDI/TCSEC：1991 年 4 月，美国国家计算机安全中心 NCSC 发布《<strong>可信计算机系统评估标准关于数据库系统的解释 TDI（Trusted Database Interpretation）</strong>》，将 TCSEC 扩展到数据库管理系统。</li>
+<li>TDI 与 TCSEC 从<strong>安全策略、责任、保证、文档</strong>四个方面描述了安全级别划分的指标，共划分为四个大类、七个安全等级（含“超 A1”扩展级别）：</li>
+</ul>
+<p><img src="/2026/12/04/buaa-db-ch4/image-2.webp" srcset="/img/loading.gif" lazyload alt="可信计算机系统评测标准（TCSEC/TDI）安全性等级表"></p>
+<hr>
+<h2 id="二、数据库完整性控制">二、数据库完整性控制</h2>
+<h3 id="2-1-数据完整性的含义与安全性比较">2.1 数据完整性的含义与安全性比较</h3>
+<p>数据完整性是<strong>指数据的正确性和相容性</strong>：</p>
+<ul>
+<li><strong>正确性</strong>：是指数据应具有合法的类型，并在有效的取值范围之内。</li>
+<li><strong>相容性</strong>：是指同一对象在不同关系中的数据是符合逻辑的。</li>
+</ul>
+<p><strong>数据库能否保持完整性关系到数据库系统是否能够真实地反映现实世界</strong>，因此维护数据库的完整性十分重要。</p>
+<div class="note note-primary">
+            <p>数据完整性与数据安全性的区别：</p> <ul> <li><strong>数据完整性控制</strong>是为了防止数据库中存在不符合语义的数据，防止错误信息的输入和输出；</li> <li><strong>数据安全性控制</strong>是保护数据库防止恶意的破坏和非法存取；</li> <li>安全性防范的是非法用户和非法操作，完整性措施的防范对象是不合语义的数据。</li> </ul> 
+          </div>
+<h3 id="2-2-完整性约束条件">2.2 完整性约束条件</h3>
+<p><strong>施加在数据库数据之上的语义约束条件称为数据库完整性约束条件</strong>。数据库系统依据完整性约束条件进行完整性检查。</p>
+<p><strong>完整性约束条件作用的对象可以是列、元组、关系三种</strong>：</p>
+<ul>
+<li>列约束：主要是列的类型、取值范围、精度等约束条件；</li>
+<li>元组约束：是元组中各个字段间联系的约束；</li>
+<li>关系约束：是若干元组间、关系之间的联系的约束。</li>
+</ul>
+<div class="note note-info">
+            <p>这里应该是专门针对关系模型的。 回顾：经典的数据模型主要有三类：层次模型、网状模型、关系模型。各种数据模型之间的根本区别在于数据之间联系的表示方式不同：</p> <ul> <li>层次模型：用“树结构”表示数据之间的联系；</li> <li>网状模型：用“图结构”表示数据之间的联系；</li> <li>关系模型：用“二维表”表示数据之间的联系。</li> </ul> 
+          </div>
+<h4 id="关系模型中的三种完整性约束条件">关系模型中的三种完整性约束条件</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">完整性约束条件类型</th>
+<th style="text-align:left">约束条件作用的对象</th>
+<th style="text-align:left">SQL 支持方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">实体完整性</td>
+<td style="text-align:left">关系约束：一个关系元组之间的</td>
+<td style="text-align:left"><code>PRIMARY KEY</code></td>
+</tr>
+<tr>
+<td style="text-align:left">参照完整性</td>
+<td style="text-align:left">关系约束：关系之间联系的约束</td>
+<td style="text-align:left"><code>FOREIGN KEY</code></td>
+</tr>
+<tr>
+<td style="text-align:left">用户自定义完整性</td>
+<td style="text-align:left">列约束，元组约束</td>
+<td style="text-align:left"><code>UNIQUE</code>, <code>NOT NULL</code>, <code>CHECK</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="2-3-完整性约束条件分类：静态约束与动态约束">2.3 完整性约束条件分类：静态约束与动态约束</h3>
+<p>完整性约束可分为<strong>静态约束和动态约束</strong>：</p>
+<ul>
+<li><strong>静态约束</strong>：是指数据库在每一<strong>确定状态</strong>数据对象所应满足的约束条件，它是<strong>反映数据库状态合理性的约束</strong>。
+<ul>
+<li><strong>静态列级约束</strong>：是对一个列的取值域的说明，包括对数据类型（包括数据类型、长度、单位、精度等）、数据格式、取值范围或取值集合、空值等的约束。</li>
+<li><strong>静态元组约束</strong>：规定了组成一个元组的各个列之间的约束关系。</li>
+<li><strong>静态关系约束</strong>：规定了一个关系的若干元组或者若干关系之间常常存在的各种联系或约束。包括：实体完整性约束、参照完整性约束、函数依赖、统计约束等。</li>
+</ul>
+</li>
+<li><strong>动态约束</strong>：是指数据库从一种状态转变为另一种状态时，<strong>新、旧值之间</strong>所应满足的约束条件，它是<strong>反映数据库状态变迁的约束</strong>。
+<ul>
+<li><strong>动态列级约束</strong>：是修改列定义或列值时应满足的约束条件；</li>
+<li><strong>动态元组约束</strong>：指修改元组值时元组中各个字段间需要满足的约束；</li>
+<li><strong>动态关系约束</strong>：是加在关系变化前后状态上的限制条件。</li>
+</ul>
+</li>
+</ul>
+<h3 id="2-4-完整性控制的功能与检查时机">2.4 完整性控制的功能与检查时机</h3>
+<h4 id="1-完整性控制的三大功能">1. 完整性控制的三大功能</h4>
+<p>数据库完整性控制应包括三个方面的功能：</p>
+<ol>
+<li><strong>定义功能</strong>：提供定义完整性约束条件的机制。</li>
+<li><strong>检查功能</strong>：检查用户发出的操作请求是否违背了完整性约束条件。</li>
+<li><strong>违约响应</strong>：若违背了完整性约束条件，则采取一定措施来保证数据的完整性。</li>
+</ol>
+<h4 id="2-完整性检查的时机">2. 完整性检查的时机</h4>
+<p>完整性约束条件按照完整性检查的时机分为<strong>立即执行约束和延迟执行约束</strong>：</p>
+<ul>
+<li><strong>立即执行约束</strong>：是指在执行用户事务的过程中，<strong>在一条语句执行完后立即进行完整性约束的检查</strong>。若违背了完整性约束，系统将拒绝该操作。</li>
+<li><strong>延迟执行约束</strong>：是指<strong>在整个用户事务执行完毕后，再进行完整性约束的检查</strong>，结果正确方能提交。否则系统将拒绝整个事务。</li>
+</ul>
+<h3 id="2-5-完整性规则的表示">2.5 完整性规则的表示</h3>
+<p>一条完整性规则可以用一个<strong>五元组 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>D</mi><mo separator="true">,</mo><mi>O</mi><mo separator="true">,</mo><mi>A</mi><mo separator="true">,</mo><mi>C</mi><mo separator="true">,</mo><mi>P</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(D, O, A, C, P)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">A</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mclose">)</span></span></span></span></strong> 来描述，其中：</p>
+<ul>
+<li><strong><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi></mrow><annotation encoding="application/x-tex">D</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span></span></span></span>（Data）</strong>：约束所作用的数据对象；</li>
+<li><strong><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi></mrow><annotation encoding="application/x-tex">O</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span></span></span></span>（Operation）</strong>：触发完整性检查的数据库操作；</li>
+<li><strong><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span>（Assertion）</strong>：数据对象必须满足的断言或语义约束；</li>
+<li><strong><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi></mrow><annotation encoding="application/x-tex">C</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span></span></span></span>（Condition）</strong>：选择 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span> 作用的数据对象值的谓词；</li>
+<li><strong><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span>（Procedure）</strong>：违反完整性规则时触发的过程。</li>
+</ul>
+<p>示例：若有表 <code>TEACHER(编号, 姓名, 职称, 工资, ...)</code>，表达“教授的工资不得低于 10000 元”：</p>
+<ul>
+<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi></mrow><annotation encoding="application/x-tex">D</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span></span></span></span>：工资</li>
+<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi></mrow><annotation encoding="application/x-tex">O</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span></span></span></span>：插入或修改</li>
+<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span>：<code>工资 &gt;= 10000</code></li>
+<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi></mrow><annotation encoding="application/x-tex">C</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span></span></span></span>：<code>职称 = '教授'</code></li>
+<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span>：拒绝执行该操作</li>
+</ul>
+<h3 id="2-6-SQL-的数据完整性支持">2.6 SQL 的数据完整性支持</h3>
+<h4 id="1-CREATE-TABLE-语句">1. <code>CREATE TABLE</code> 语句</h4>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs plsql">CREATE TABLE &lt;表名&gt; (<br>    &lt;列名&gt; &lt;数据类型&gt; [&lt;列级完整性约束&gt;]<br>    [&#123;, &lt;列名&gt; &lt;数据类型&gt; [&lt;列级完整性约束&gt;]&#125;]<br>    [&#123;, [&lt;表级完整性约束&gt;]&#125;]<br>);<br></code></pre></td></tr></table></figure>
+<ul>
+<li>完整性约束关键字：<code>NULL</code> / <code>NOT NULL</code>、<code>UNIQUE</code>、<code>PRIMARY KEY</code>、<code>FOREIGN KEY</code>、<code>CHECK</code>。</li>
+<li>可表达<strong>列级约束</strong>、<strong>元组级约束</strong>和<strong>关系级约束</strong>。</li>
+</ul>
+<p>示例：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs plsql">CREATE TABLE S (<br>    S# CHAR(5) NOT NULL UNIQUE,<br>    SN CHAR(20) NOT NULL,<br>    SS CHAR(2) CHECK (SS IN (&#x27;M&#x27;, &#x27;F&#x27;)),<br>    SA INT CHECK (SA &gt;= 18 AND SA &lt;= 45),<br>    SD CHAR(15),<br>    PRIMARY KEY (S#),<br>    CHECK (SS = &#x27;F&#x27; OR SN NOT LIKE &#x27;Ms.%&#x27;)  -- 男生的姓名不能以 Ms.（女士）开头<br>);<br></code></pre></td></tr></table></figure>
+<h4 id="2-断言（CREATE-ASSERTION）">2. 断言（<code>CREATE ASSERTION</code>）</h4>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs plsql">CREATE ASSERTION &lt;断言名&gt; &lt;CHECK子句&gt;;<br></code></pre></td></tr></table></figure>
+<ul>
+<li>定义涉及多个表或统计操作的比较复杂约束；</li>
+<li>任何对断言中所涉及关系的操作都会触发断言检查，使断言不为真的操作将被拒绝。</li>
+</ul>
+<p>示例：每一门课程最多 60 人选修。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs plsql">CREATE ASSERTION ASSE_SC_SNUM1<br>CHECK (<br>    60 &gt;= ALL (<br>        SELECT COUNT(*)<br>        FROM SC<br>        GROUP BY C#<br>    )<br>);<br></code></pre></td></tr></table></figure>
+<div class="note note-info">
+            <p>原课件第 37 页正文将“触发断言检查”误写为“出发断言检查”，断言名写为 <code>ASSE-SC-SNUM1</code>（含连字符，标准 SQL 标识符通常使用下划线如 <code>ASSE_SC_SNUM1</code>）。</p> 
+          </div>
+<h4 id="3-触发器（CREATE-TRIGGER）">3. 触发器（<code>CREATE TRIGGER</code>）</h4>
+<ul>
+<li>触发器（Trigger）是用户定义在关系上的一类<strong>由事件驱动的特殊过程</strong>；</li>
+<li>对于用户对<strong>表的更新操作</strong>，系统<strong>自动激活相应触发器</strong>，执行完整性控制。</li>
+</ul>
+<p>定义触发器语法：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs plsql">CREATE TRIGGER &lt;触发器名称&gt;<br>&#123;BEFORE | AFTER&#125; &lt;触发器事件&gt; ON &lt;表名&gt;<br>REFERENCING NEW | OLD ROW AS &lt;变量&gt;<br>FOR EACH &#123;ROW | STATEMENT&#125;<br>[WHEN &lt;触发条件&gt;]<br>&lt;触发动作体&gt;<br></code></pre></td></tr></table></figure>
+<hr>
+<blockquote>
+<p>上一章：<a href="/2026/12/03/buaa-db-ch3/">BUAA DB 第三章：关系数据库标准语言 SQL</a> ｜ <a href="/db/">BUAA DB 专栏导航</a> ｜ 下一章：<a href="/2026/12/05/buaa-db-ch5/">BUAA DB 第五章：关系数据理论</a></p>
+<p>配套资料：<a target="_blank" rel="noopener" href="https://github.com/wv-ce/BUAA_DB">BUAA_DB GitHub 仓库</a> ｜ <a target="_blank" rel="noopener" href="https://github.com/wv-ce/BUAA_DB/tree/main/%E4%BD%9C%E4%B8%9A">平时作业解答</a> ｜ <a target="_blank" rel="noopener" href="https://github.com/wv-ce/BUAA_DB/blob/main/%E5%BE%80%E5%B9%B4%E9%A2%98%E8%A7%A3%E7%AD%94/2022-2023%E6%9C%9F%E6%9C%AB%E8%A7%A3%E7%AD%94.pdf">2022–2023 期末解答 PDF</a></p>
+</blockquote>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/BUAA-DB/" class="category-chain-item">BUAA DB</a>
+  
+  
+    <span>></span>
+    
+  <a href="/categories/BUAA-DB/%E7%90%86%E8%AE%BA%E7%AC%94%E8%AE%B0/" class="category-chain-item">理论笔记</a>
+  
+  
+
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/BUAA-DB/" class="print-no-link">#BUAA DB</a>
+      
+        <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E4%BF%9D%E6%8A%A4/" class="print-no-link">#数据库保护</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>BUAA DB 第四章：数据库保护</div>
+      <div>https://wv-ce.github.io/2026/12/04/buaa-db-ch4/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>wv-ce</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月4日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/2026/12/05/buaa-db-ch5/" title="BUAA DB 第五章：关系数据理论">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">BUAA DB 第五章：关系数据理论</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/12/03/buaa-db-ch3/" title="BUAA DB 第三章：关系数据库标准语言 SQL">
+                        <span class="hidden-mobile">BUAA DB 第三章：关系数据库标准语言 SQL</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <span>© 2024 wv-ce</span> <i class="iconfont icon-love"></i> <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

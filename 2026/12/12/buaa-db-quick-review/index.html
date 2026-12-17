@@ -1,0 +1,1520 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="wv-ce">
+  <meta name="keywords" content="wv-ce,博客,技术,随笔">
+  
+    <meta name="description" content="北航数据库系统原理考前速记与默写自测版，标注易错点与关键补充要点。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="BUAA DB 考前速通背诵笔记">
+<meta property="og:url" content="https://wv-ce.github.io/2026/12/12/buaa-db-quick-review/index.html">
+<meta property="og:site_name" content="wv-ce">
+<meta property="og:description" content="北航数据库系统原理考前速记与默写自测版，标注易错点与关键补充要点。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-12T10:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-17T10:04:07.567Z">
+<meta property="article:author" content="wv-ce">
+<meta property="article:tag" content="BUAA DB">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+  <title>BUAA DB 考前速通背诵笔记 - wv-ce</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/KaTeX/0.16.2/katex.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"wv-ce.github.io","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>Fluid</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="BUAA DB 考前速通背诵笔记"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-12 10:00" pubdate>
+          2026年12月12日 上午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          6.2k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          52 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">BUAA DB 考前速通背诵笔记</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>此为在复习课件上的速记，<s>横线</s>是背错了，【中括号】内是补充。</p>
+<h3 id="第一章-概述">第一章 概述</h3>
+<ol>
+<li>
+<p>数据管理技术发展的三个阶段</p>
+<ol>
+<li>
+<p>文件系统的特点与缺点</p>
+<blockquote>
+<p>特点：</p>
+<ul>
+<li>数据以文件形式保留在外存上</li>
+<li>文件多样化</li>
+<li>数据存取基本以记录为单位</li>
+<li>程序和数据具有一定的独立性</li>
+<li>文件和应用程序基本上是一一对应，数据共享【性】差，冗余度大</li>
+</ul>
+</blockquote>
+<blockquote>
+<p>缺点：文件分散、相互独立，数据冗余度大，数据和程序【缺乏】独立性<s>差</s>，导致：</p>
+<ul>
+<li>存储空间浪费</li>
+<li>易造成数据的不一致性</li>
+<li>数据维护难度大</li>
+<li>程序维护工作量大</li>
+</ul>
+</blockquote>
+</li>
+<li>
+<p>数据库系统数据管理的特点</p>
+<blockquote>
+<ol>
+<li>面向全组织的复杂的数据结构</li>
+<li>数据冗余度小，易扩充</li>
+<li>数据和程序具有较高的独立性</li>
+<li>统一的数据控制功能</li>
+<li>数据的最小存取单位是数据项</li>
+</ol>
+</blockquote>
+</li>
+</ol>
+</li>
+<li>
+<p>数据模型</p>
+<ol>
+<li>
+<p>概念模型（信息世界）基本概念</p>
+<blockquote>
+<p>用于信息世界建模，是现实世界到信息世界的抽象，是用户和数据库设计人员进行交流的语言。</p>
+</blockquote>
+</li>
+<li>
+<p>数据模型（机器世界）</p>
+<blockquote>
+<p>用于机器世界，按计算机系统的观点对数据建模，包括逻辑模型和物理模型两个子层次。</p>
+</blockquote>
+<p>（1）数据模型三要素</p>
+<blockquote>
+<p>数据结构（静态特性）、数据操作（动态特性）、完整性约束（正确、相容）</p>
+</blockquote>
+<p>（2）数据模型分类（层次、网状、关系）及每种模型的特点</p>
+<blockquote>
+<p>层次：结构简单，易于实现；支持的联系种类太少，只能表示二元一对多关系；数据<s>的存取</s>【操纵】不方便，子节点的存取只能通过父节点来实现
+网状：表达的联系种类丰富；结构复杂
+关系：概念简单；可以直接表示多对多关系；关系必须是规范化关系；建立在数学概念基础上，有较强的理论基础</p>
+</blockquote>
+</li>
+</ol>
+</li>
+<li>
+<p>数据库系统结构</p>
+<ol>
+<li>
+<p>三级模式体系结构构成及其优点</p>
+<blockquote>
+<p>构成：模式、外模式、内模式和两级映像
+优点：</p>
+<ul>
+<li>保证数据的独立性</li>
+<li>有利于数据共享</li>
+<li>简化接口，方便用户使用</li>
+<li>有利于数据的安全保密</li>
+</ul>
+</blockquote>
+</li>
+<li>
+<p>数据独立性的概念：数据物理独立性，数据逻辑独立性</p>
+<blockquote>
+<p>应用程序和数据结构之间相互独立的关系</p>
+</blockquote>
+</li>
+<li>
+<p>DBMS 的主要功能、DBMS 的组成</p>
+<blockquote>
+<p>功能：</p>
+<ul>
+<li>数据库定义功能</li>
+<li>数据存取功能</li>
+<li>数据库运行管理</li>
+<li>数据组织、存储和管理</li>
+<li>数据库建立和维护功能</li>
+</ul>
+<p>DBS 组成：包括数据库（DB）、数据库管理系统（DBMS）及其应用开发工具、应用程序、数据库管理员（DBA）和用户（硬件平台与操作系统为运行支撑）
+DBMS 组成：</p>
+<ul>
+<li>语言编译处理程序</li>
+<li>系统运行<s>管理</s>【控制】程序</li>
+<li>系统建立和维护程序</li>
+<li>数据字典</li>
+</ul>
+</blockquote>
+</li>
+<li>
+<p>数据字典的概念</p>
+<blockquote>
+<p>也称为数据目录或系统目录，由一系列表组成，存储着数据库中有关信息的当前描述，包括数据库的三级模式、用户名表、用户权限等信息。</p>
+</blockquote>
+</li>
+</ol>
+</li>
+</ol>
+<h3 id="第二章-关系数据库">第二章 关系数据库</h3>
+<ol>
+<li>
+<p>关系模型</p>
+<ol>
+<li>
+<p>关系模型的数据结构</p>
+<blockquote>
+<p>关系：实体及实体之间的联系均用单一的数据结构——“关系”来表示。</p>
+</blockquote>
+</li>
+<li>
+<p>关系模型的完整性约束
+（1）实体完整性
+（2）参照完整性
+（3）用户定义完整性</p>
+</li>
+<li>
+<p>关系的性质</p>
+<blockquote>
+<ol>
+<li>列是同质的</li>
+<li>不同列可以来自同一个域，但必须具有不同的属性名</li>
+<li>列的顺序无所谓</li>
+<li>任意两个元组不能完全相同</li>
+<li>行的顺序无所谓</li>
+<li>每一个分量必须是不可再分的数据</li>
+</ol>
+</blockquote>
+</li>
+</ol>
+</li>
+<li>
+<p>关系运算的数学基础</p>
+<ol>
+<li>
+<p>关系运算的分类</p>
+<blockquote>
+<p>代数方式：关系代数
+逻辑方式：关系演算</p>
+</blockquote>
+</li>
+<li>
+<p>关系代数的基本运算与核心运算</p>
+</li>
+<li>
+<p>复杂查询的关系代数表达</p>
+</li>
+</ol>
+</li>
+</ol>
+<h3 id="第三章-关系数据库标准语言SQL">第三章 关系数据库标准语言SQL</h3>
+<ol>
+<li>关系数据语言的分类及特点
+<blockquote>
+<p>数据库数据语言：数据定义语言、数据操纵语言、数据控制语言
+关系运算的分类也决定了关系语言的分类：关系代数（ISBL）、元组关系演算（QUEL）、域关系演算（QBE）
+SQL：介于关系代数与关系演算之间的语言，标准的关系数据语言。
+特点：一体化；非过程化；面向集合的【存取方式】；既可独立使用又可与主语言嵌套使用</p>
+</blockquote>
+</li>
+<li>SQL 数据查询功能
+<ol>
+<li>基本查询操作
+投影、选取、排序（<code>ORDER BY &lt;列名&gt; [ACS|DESC]</code>）、连表、子查询嵌套、并、差、交（<code>INTERSECT</code>）、库函数、分组（<code>GROUP BY &lt;列名&gt; [HAVING &lt;条件表达式&gt;]</code>）、算术表达式、部分匹配</li>
+<li>复杂查询表达
+基本查询操作的复合</li>
+</ol>
+</li>
+<li>SQL 数据定义功能
+<ol>
+<li>
+<p>表的定义</p>
+<blockquote>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs plsql">CREATE TABLE &lt;表名&gt; (<br>    &lt;列名&gt; &lt;数据类型&gt; [&lt;列级完整性约束&gt;]<br>    [&#123;, &lt;列名&gt; &lt;数据类型&gt; [&lt;列级完整性约束&gt;]&#125;]<br>    [&#123;, [&lt;表级完整性约束&gt;]&#125;]<br>);<br></code></pre></td></tr></table></figure>
+</blockquote>
+</li>
+<li>
+<p>建立视图</p>
+</li>
+<li>
+<p>建立索引</p>
+</li>
+</ol>
+</li>
+<li>SQL数据增、删、改功能
+<blockquote>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs plsql">INSERT INTO &lt;表名&gt; [(&lt;属性列&gt; [&#123;, &lt;属性列&gt;&#125;])]<br>VALUES (&lt;值&gt; [&#123;, &lt;值&gt;&#125;]);<br><br>DELETE FROM &lt;表名&gt; [WHERE &lt;条件&gt;];<br><br>UPDATE &lt;表名&gt;<br>SET &lt;列名&gt; = &lt;表达式&gt; [&#123;, &lt;列名&gt; = &lt;表达式&gt;&#125;]<br>[WHERE &lt;条件&gt;];<br></code></pre></td></tr></table></figure>
+</blockquote>
+</li>
+</ol>
+<h3 id="第四章-数据库保护">第四章 数据库保护</h3>
+<ol>
+<li>数据安全性保护
+<ol>
+<li>
+<p>数据库安全性的含义</p>
+<blockquote>
+<p>保护数据库以防止不合法的使用所造成的数据泄漏、更改和破坏</p>
+<ol>
+<li>向授权用户提供可靠的信息服务；</li>
+<li>拒绝对数据的非授权存取访问请求，保证数据的可用性、完整性和一致性，进而保护数据库所有者和使用者的合法权益。</li>
+</ol>
+</blockquote>
+</li>
+<li>
+<p>数据库系统安全性控制的手段或机制：用户标识与认证、 访问控制（存取控制），加密技术，审计、视图机制</p>
+</li>
+<li>
+<p>数据存取控制方法基本概念：自主存取控制，强制存取控制</p>
+<blockquote>
+<ul>
+<li><strong>自主存取控制</strong>：用户对于不同的数据对象拥有不同的存取权限，不同的用户对同一对象也有不同的权限，而且<strong>用户还可以将其拥有的权限转授给其他用户</strong>。</li>
+<li><strong>强制存取控制</strong>：每一个数据对象被标以一定的密级，每一个用户也被授予某一个级别的许可证。<strong>对于任一个对象，只有具有合法许可证的用户才可以存取</strong>。</li>
+</ul>
+</blockquote>
+</li>
+<li>
+<p>SQL中存取控制功能</p>
+</li>
+</ol>
+</li>
+<li>数据完整性保护
+<ol>
+<li>
+<p>数据完整性的含义</p>
+<blockquote>
+<p>数据的正确性和相容性</p>
+</blockquote>
+</li>
+<li>
+<p>完整性约束条件的分类：静态的列、元组、关系约束，动态的列、元组、关系约束</p>
+</li>
+<li>
+<p>数据库完整性控制功能构成</p>
+<blockquote>
+<ul>
+<li>定义功能</li>
+<li>检查功能</li>
+<li>违约响应</li>
+</ul>
+</blockquote>
+</li>
+<li>
+<p>SQL完整性支持功能（CREATE TABLE）</p>
+</li>
+</ol>
+</li>
+</ol>
+<h3 id="第五章-关系数据理论">第五章 关系数据理论</h3>
+<ol>
+<li>函数依赖
+<ol>
+<li>函数依赖基本概念</li>
+<li>属性集闭包概念及求法</li>
+<li>侯选码求法</li>
+<li>函数依赖集的最小依赖集求法</li>
+<li>Armstrong公理系统内容及使用</li>
+</ol>
+</li>
+<li>范式
+<ol>
+<li>
+<p>范式的概念及范式等级判定：1NF，2NF，3NF，BCNF</p>
+<blockquote>
+<p>1NF：关系只包含原子式
+2NF：1NF中非主属性完全依赖于码
+3NF：2NF中非主属性不传递依赖于码
+BCNF：1NF中每个非平凡函数依赖左部均含有码</p>
+</blockquote>
+</li>
+<li>
+<p>基于函数依赖图的模式分解方法</p>
+</li>
+</ol>
+</li>
+<li>模式分解算法
+<ol>
+<li>
+<p>无损分解的判定准则</p>
+<blockquote>
+<p>Chase 表格算法
+二元：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>R</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">R_1, R_2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 的共同属性至少构成 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>R</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">R_1, R_2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 二者之一的候选码</p>
+</blockquote>
+</li>
+<li>
+<p>分解的保持函数依赖性判定方法</p>
+<blockquote>
+<p>设 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><msubsup><mo>⋃</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></msubsup><msub><mi>F</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">G = \bigcup_{i=1}^k F_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">G</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.2887em;vertical-align:-0.2997em;"></span><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">⋃</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.989em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.2029em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>，逐一对 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi></mrow><annotation encoding="application/x-tex">F</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span></span></span></span> 中函数依赖 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>→</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">X \to Y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span></span></span></span>，考察 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi></mrow><annotation encoding="application/x-tex">Y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span></span></span></span> 是否属于 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>X</mi><mi>G</mi><mo>+</mo></msubsup></mrow><annotation encoding="application/x-tex">X_G^+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.105em;vertical-align:-0.2935em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8115em;"><span style="top:-2.4065em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">G</span></span></span><span style="top:-3.1031em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">+</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2935em;"><span></span></span></span></span></span></span></span></span></span></p>
+</blockquote>
+</li>
+<li>
+<p>模式分解的原则</p>
+<blockquote>
+<p>具有无损连接性，保持函数依赖</p>
+</blockquote>
+</li>
+<li>
+<p>模式分解算法：达到3NF且满足两条分解原则的方法</p>
+<blockquote>
+<ol>
+<li>极小化 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi></mrow><annotation encoding="application/x-tex">F</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span></span></span></span></li>
+<li>不在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi></mrow><annotation encoding="application/x-tex">F</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span></span></span></span> 中的属性单独列为一个关系模式</li>
+<li>完成判定</li>
+<li>按 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi></mrow><annotation encoding="application/x-tex">F</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span></span></span></span> 中同左部分组，去除覆盖，得到保持函数依赖的分解</li>
+<li>若没有包含码的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>U</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">U_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">U</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>，则补 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>R</mi><mo>∗</mo></msup><mo stretchy="false">⟨</mo><mi>X</mi><mo separator="true">,</mo><msub><mi>F</mi><mi>X</mi></msub><mo stretchy="false">⟩</mo></mrow><annotation encoding="application/x-tex">R^*\langle X, F_X \rangle</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6887em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∗</span></span></span></span></span></span></span></span><span class="mopen">⟨</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0785em;">X</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">⟩</span></span></span></span></li>
+</ol>
+</blockquote>
+</li>
+</ol>
+</li>
+</ol>
+<h3 id="第六章-数据库设计">第六章 数据库设计</h3>
+<ol>
+<li>
+<p>数据库规范设计法</p>
+<ol>
+<li>
+<p>数据库设计分几个阶段</p>
+<blockquote>
+<ol>
+<li>需求分析</li>
+<li>概念结构设计</li>
+<li>逻辑结构设计</li>
+<li>物理结构设计</li>
+<li>数据库实施</li>
+<li>数据库运行和维护</li>
+</ol>
+</blockquote>
+</li>
+<li>
+<p>数据库设计每个阶段的基本任务</p>
+<blockquote>
+<ol>
+<li>需求分析：【收集支持系统目标的基础数据及其处理。】</li>
+<li>概念结构设计：对用户需求进行<s>总结</s>【综合】、归纳和抽象，得到与逻辑结构和具体 DBMS 无关的概念模型。</li>
+<li>逻辑结构设计：将概念结构转换为某个 DBMS 支持的数据模型，【并进行优化。】再将得到的逻辑结构转为【特定 DBMS 能处理的】模式、子模式。</li>
+<li>物理结构设计：设计数据库【在物理设备上】的存储结构和存取方式。</li>
+<li>数据库实施：<s>实现</s>【建立】数据库。</li>
+<li>数据库运行和维护：对数据库经常性的维护工作。</li>
+</ol>
+</blockquote>
+</li>
+</ol>
+</li>
+<li>
+<p>概念结构设计</p>
+<ol>
+<li>E-R法</li>
+<li>基于E-R法构造局部E-R图</li>
+<li>局部E-R图综合形成总E-R图</li>
+</ol>
+</li>
+<li>
+<p>逻辑结构设计</p>
+<ol>
+<li>E-R图向关系模型的转换规则</li>
+<li>关系模型的优化
+<blockquote>
+<p>提高存取效率和存储空间的利用率
+水平分解
+垂直分解：保证无损连接性和函数依赖</p>
+</blockquote>
+</li>
+</ol>
+</li>
+<li>
+<p>常用存取方法基本概念及选择原则</p>
+<ol>
+<li>索引方法：B树索引，B+树索引，HASH索引</li>
+<li>聚集方法</li>
+</ol>
+</li>
+</ol>
+<h3 id="第七章-存储管理与索引">第七章 存储管理与索引</h3>
+<ol>
+<li>数据存储结构/物理结构
+<ol>
+<li>
+<p>DBMS存储管理的目标</p>
+<blockquote>
+<p>最小化磁盘存取次数</p>
+</blockquote>
+</li>
+<li>
+<p>文件中记录的几种组织方式的含义：堆，顺序，索引，散列，聚集</p>
+</li>
+<li>
+<p>页/块的分槽结构</p>
+</li>
+</ol>
+</li>
+<li>缓冲区管理：缓冲区管理器的主要功能
+<blockquote>
+<p>缓存区分配，内外存交换</p>
+</blockquote>
+</li>
+<li>索引
+<ol>
+<li>
+<p>索引的基本概念</p>
+</li>
+<li>
+<p>索引的分类</p>
+<ol>
+<li>两种基本类型：排序索引，哈希索引</li>
+<li>聚集索引与非聚集索引</li>
+<li>稠密索引与稀疏索引</li>
+</ol>
+</li>
+<li>
+<p>B树和B+树的原理</p>
+<blockquote>
+<p>B树：所有叶节点在同一层，关键字散布在各层
+B+树：关键字按递增顺序从左到右安排在叶节点上</p>
+</blockquote>
+</li>
+<li>
+<p>HASH索引的原理</p>
+</li>
+</ol>
+</li>
+</ol>
+<h3 id="第八章-查询处理与查询优化">第八章 查询处理与查询优化</h3>
+<ol>
+<li>查询处理的步骤
+<blockquote>
+<ol>
+<li>查询分析：词法分析、语法分析（输入查询语句）</li>
+<li>查询检查：语义分析、安全性检查、完整性检查、符号名转换（输出查询树）</li>
+<li>查询优化：代数优化、物理优化（输出查询<s>语句</s>【计划】）</li>
+<li>查询执行：代码生成、代码执行（输出查询结果）</li>
+</ol>
+</blockquote>
+</li>
+<li>主要查询操作的实现方法
+<ol>
+<li>
+<p>选择运算</p>
+<blockquote>
+<ol>
+<li>全表扫描：按照物理顺序读表的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span></span></span></span> 块到内存，检查内存上的元组 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span>，满足条件则输出，直到表所有块均经过上述检查。</li>
+<li>索引扫描：如果在选择条件的属性上有索引，先通过索引找到目标【索引】项，【再通过索引项找到元组。】</li>
+</ol>
+</blockquote>
+</li>
+<li>
+<p>连接运算</p>
+<blockquote>
+<ol>
+<li>嵌套-循环法：较小表为外表</li>
+<li>索引连接法：【都有索引，则以】元组较少的关系为外层关系</li>
+<li>排序-合并法：只能用于等值连接和自然连接</li>
+<li>Hash join 法：适用于等值连接和自然连接</li>
+</ol>
+</blockquote>
+</li>
+</ol>
+</li>
+<li>查询优化的目标
+<blockquote>
+<p>选择一个高效执行的查询处理策略，使查询代价最小，即访问磁盘块数最少。</p>
+</blockquote>
+</li>
+<li>代数优化
+<ol>
+<li>
+<p>代数优化基本概念</p>
+<blockquote>
+<p>通过对关系代数表达式的等价转换【来提高查询效率。】</p>
+</blockquote>
+</li>
+<li>
+<p>关系代数等价变换规则</p>
+</li>
+<li>
+<p>代数优化的一般准则</p>
+<blockquote>
+<ol>
+<li>选择尽早执行</li>
+<li>投影尽早执行</li>
+<li>投影和选择同时进行；【把投影和其前或其后的双目运算结合】</li>
+<li>选择和笛卡尔积转为连接</li>
+<li>中间结果复用</li>
+</ol>
+</blockquote>
+</li>
+<li>
+<p>查询树的优化算法</p>
+</li>
+</ol>
+</li>
+<li>物理优化
+<ol>
+<li>
+<p>物理优化基本概念</p>
+<blockquote>
+<p>选择高效合理的操作算法<s>和存取方法</s>【或存取路径】，【得到优化的查询计划。】</p>
+</blockquote>
+</li>
+<li>
+<p>物理优化的规则和方法</p>
+</li>
+</ol>
+</li>
+</ol>
+<h3 id="第九章-事务处理技术">第九章 事务处理技术</h3>
+<ol>
+<li>
+<p>事务</p>
+<ol>
+<li>
+<p>事务的概念</p>
+<blockquote>
+<p>用户定义的数据库操作序列，这些工作要么都做，要么都不做，是不可分割的【工作单位。】</p>
+</blockquote>
+</li>
+<li>
+<p>事务的特性：ACID特性</p>
+<blockquote>
+<ol>
+<li>原子性：要么都做，要么都不做</li>
+<li>一致性：从一个一致性状态到另一个一致性状态</li>
+<li>隔离型：【一个事务的执行】不能被其他事务干扰</li>
+<li>持久性：对数据库的影响必须是永久的</li>
+</ol>
+</blockquote>
+</li>
+<li>
+<p>事务处理技术的作用</p>
+<blockquote>
+<p>保证事务 ACID 四大特性，以保证数据库数据的正确有效。</p>
+</blockquote>
+</li>
+</ol>
+</li>
+<li>
+<p>数据库恢复</p>
+<ol>
+<li>
+<p>数据库恢复的基本原理与技术</p>
+<blockquote>
+<p>基本原理：冗余，即利用存储在系统别处的冗余【数据】来重建或恢复修正数据库。</p>
+</blockquote>
+<blockquote>
+<p>技术：</p>
+<ol>
+<li>数据转储
+<ul>
+<li>后备副本</li>
+<li>静态转储与动态转储</li>
+<li>海量转储与增量转储</li>
+</ul>
+</li>
+<li>日志文件：用来记录事务对数据库更新操作的文件
+<ul>
+<li>以记录为单位和以数据块为单位</li>
+<li>作用：事务故障和系统故障恢复；动态转储；静态转储</li>
+<li>写入规则：严格按并发事务【执行的】时间顺序；先写日志【文件】，后写数据库</li>
+</ul>
+</li>
+</ol>
+</blockquote>
+</li>
+<li>
+<p>故障的种类</p>
+<blockquote>
+<ol>
+<li>事务内部的故障</li>
+<li>系统故障</li>
+<li>介质故障</li>
+<li>计算机病毒</li>
+</ol>
+</blockquote>
+</li>
+<li>
+<p>三类故障的恢复策略：事务故障，系统故障，介质故障</p>
+</li>
+<li>
+<p>具有检查点的恢复技术</p>
+</li>
+</ol>
+</li>
+<li>
+<p>并发控制</p>
+<ol>
+<li>
+<p>并发操作可能导致的问题</p>
+<blockquote>
+<p>丢失更新、“脏”数据的读出、不能重复读</p>
+</blockquote>
+</li>
+<li>
+<p>并发控制的原理：基本思想与基本手段</p>
+<blockquote>
+<p>基本思想：合理调度并发事务，避免并发事务之间相互干扰造成数据的不一致性。
+基本手段：封锁机制。封锁就是事务在对某个数据对象操作之前，先向系统【发出】请求，对其加锁，从而对该数据对象有了一定的控制权。</p>
+</blockquote>
+</li>
+<li>
+<p>三种封锁协议</p>
+<blockquote>
+<p>一级封锁协议：修改数据前加 X 锁，事务结束释放
+二级封锁协议：一级加上读取数据前加 S 锁，读完释放
+三级封锁协议：一级加上读取数据前加 S 锁，事务结束释放</p>
+</blockquote>
+</li>
+<li>
+<p>事务调度可串行性概念及两段锁协议</p>
+<blockquote>
+<p>结果与某一次序串行执行时的结果相同的调度策略为可串行化调度
+两段锁协议：事务在对数据进行读写之前，先获得<s>其</s>【对该数据的】封锁（扩展阶段）；释放一个封锁之后，不再获得任何其他封锁（收缩阶段）。</p>
+</blockquote>
+</li>
+<li>
+<p>死锁预防、检测和解除的方法</p>
+<blockquote>
+<p>预防：一次封锁法（降低并发度）、顺序封锁法（实现难度大）
+检测：超时法、<s>依赖图</s>【等待图】法
+恢复/解除：选择一个处理死锁代价最小的事务，将其撤销</p>
+</blockquote>
+</li>
+</ol>
+</li>
+</ol>
+<h3 id="第十章-数据库技术新发展">第十章 数据库技术新发展</h3>
+<ol>
+<li>数据仓库与数据挖掘的定义
+<blockquote>
+<p>数据仓库：支持管理决策过程的、面向主题的、集成的、随时间而增长的持久数据集合。
+数据挖掘：从海量数据中提取有趣的（非平凡的、隐含的、先前未知而潜在有用的）模式或知识。</p>
+</blockquote>
+</li>
+<li>NoSQL和NewSQL数据库新技术的特点
+<blockquote>
+<p>NoSQL：非关系型数据库，水平可扩展、分布式；【不使用 SQL，】不支持事务的 ACID <s>和 SQL 等特性</s>【操作】。
+NewSQL：新的【可扩展/】高性能数据库；不仅具有 NoSQL 的海量数据<s>信息</s>存储【管理】能力，还<s>支持</s>【保持了】传统数据库【支持】 ACID 和 SQL 等特性。</p>
+</blockquote>
+</li>
+<li>云原生数据库中计算与存储分离技术的主要思想与优势
+<blockquote>
+<p>主要思想</p>
+<ul>
+<li><strong>明确划分计算与存储职责：</strong>
+<ul>
+<li><strong>计算</strong>是指消耗 CPU 和内存资源的查询处理、缓存管理、事务管理、并发控制与日志处理等功能。</li>
+<li><strong>存储</strong>是指消耗存储资源的物理存储管理，即日志与数据存储持久化相关功能。</li>
+</ul>
+</li>
+<li><strong>计算与存储解耦，网络动态组合：</strong> 将存储与计算进行解耦合，部署于云基础设施之上，计算资源与存储资源通过网络动态组合，从而更好地实现按需驱动。</li>
+<li><strong>计算节点无状态化：</strong> 计算实例（节点）无状态或仅有较少状态，只负责处理业务逻辑，不保存状态信息，不负责存储数据，也不进行数据持久化相关的计算。</li>
+<li><strong>存储层有状态与计算能力下沉：</strong> 存储层有状态，只存储数据而不处理业务逻辑；将部分与数据持久化相关的计算能力下移至存储层实现（例如 AWS Aurora 基于“日志即数据库”理念，实例与共享存储之间只传输日志而不传输数据，由存储层生成多版本数据）。同时，存储集群趋向灵巧化，采用小存储块方式组织副本。</li>
+</ul>
+<p>主要优势<br>
+计算与存储分离技术主要解决了传统数据库及云数据库服务（RDS）在<strong>资源利用率、扩展性和可用性</strong>方面的问题：</p>
+<ul>
+<li><strong>灵活独立扩展与高弹性：</strong> 弹性可扩展是云原生数据库的本质。该架构使数据库能够在云平台的共享计算池和共享存储中独立扩展算力和存储，计算实例可根据负载状态进行弹性扩缩容。同时，底层共享存储避免了数据的全量同步与迁移，计算层的扩缩容不会对现有业务数据量造成影响，克服了传统方案扩缩容需要分钟级或小时级等待的问题。</li>
+<li><strong>提高资源利用率并节省成本：</strong> 摆脱了传统本地存储方案中实例规格固定导致的资源浪费，也缓解了传统云存储方案因副本机制带来的写入放大及存储、网络资源浪费问题（例如集群只需维护一份高可靠的底层副本集，消除了数据库层的复制逻辑）。结合按量付费模式，可有效节省成本。</li>
+<li><strong>高可用性与快速故障恢复：</strong> 计算节点无状态，使其在发生故障时能够实现快速切换；存储层采用小存储块方式组织副本，有助于减少平均恢复时间；共享存储层通过跨可用区（AZ）维护多副本（如 Aurora 跨 3 个 AZ 维护 6 份数据），提供了持久的数据可用性、强一致性及快速获取能力。</li>
+<li><strong>易于维护一致性与兼容应用：</strong> 基于共享存储的一主多从架构易于实现事务一致性，无需多层复杂管理，且单主的实现方式可以很好地兼容现有应用的数据库服务。</li>
+</ul>
+</blockquote>
+</li>
+</ol>
+<hr>
+<blockquote>
+<p>上一章：<a href="/2026/12/11/buaa-db-review/">BUAA DB 课程总复习知识点</a> ｜ <a href="/db/">BUAA DB 专栏导航</a> ｜ 下一章：<a href="/2026/12/17/buaa-db-2026-final/">BUAA DB 2026 年期末考试题目回忆</a></p>
+<p>配套资料：<a target="_blank" rel="noopener" href="https://github.com/wv-ce/BUAA_DB">BUAA_DB GitHub 仓库</a> ｜ <a target="_blank" rel="noopener" href="https://github.com/wv-ce/BUAA_DB/tree/main/%E4%BD%9C%E4%B8%9A">平时作业解答</a> ｜ <a target="_blank" rel="noopener" href="https://github.com/wv-ce/BUAA_DB/blob/main/%E5%BE%80%E5%B9%B4%E9%A2%98%E8%A7%A3%E7%AD%94/2022-2023%E6%9C%9F%E6%9C%AB%E8%A7%A3%E7%AD%94.pdf">2022–2023 期末解答 PDF</a></p>
+</blockquote>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/BUAA-DB/" class="category-chain-item">BUAA DB</a>
+  
+  
+    <span>></span>
+    
+  <a href="/categories/BUAA-DB/%E7%9F%A5%E8%AF%86%E6%A2%B3%E7%90%86/" class="category-chain-item">知识梳理</a>
+  
+  
+
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/BUAA-DB/" class="print-no-link">#BUAA DB</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>BUAA DB 考前速通背诵笔记</div>
+      <div>https://wv-ce.github.io/2026/12/12/buaa-db-quick-review/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>wv-ce</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月12日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/2026/12/17/buaa-db-2026-final/" title="BUAA DB 2026 年期末考试题目回忆">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">BUAA DB 2026 年期末考试题目回忆</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/12/11/buaa-db-review/" title="BUAA DB 课程总复习知识点">
+                        <span class="hidden-mobile">BUAA DB 课程总复习知识点</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <span>© 2024 wv-ce</span> <i class="iconfont icon-love"></i> <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

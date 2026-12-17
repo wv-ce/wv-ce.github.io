@@ -1,0 +1,1447 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="wv-ce">
+  <meta name="keywords" content="wv-ce,博客,技术,随笔">
+  
+    <meta name="description" content="北航数据库系统原理第七章笔记：磁盘存储与缓冲区管理、文件组织、B+ 树索引与散列索引。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="BUAA DB 第七章：存储管理和索引">
+<meta property="og:url" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/index.html">
+<meta property="og:site_name" content="wv-ce">
+<meta property="og:description" content="北航数据库系统原理第七章笔记：磁盘存储与缓冲区管理、文件组织、B+ 树索引与散列索引。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/image.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/image-1.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/image-2.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/image-3.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/image-4.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/image-5.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/image-6.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/image-7.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/image-8.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/image-9.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/image-10.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/image-11.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/image-12.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/image-13.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/image-14.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/image-15.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/image-16.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/image-17.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/image-18.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/image-19.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/image-20.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/image-21.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/image-22.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/image-23.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/image-24.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/image-25.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/image-26.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/image-27.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/image-28.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/image-29.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/image-30.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/image-31.webp">
+<meta property="article:published_time" content="2026-12-07T10:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-17T10:04:07.561Z">
+<meta property="article:author" content="wv-ce">
+<meta property="article:tag" content="BUAA DB">
+<meta property="article:tag" content="存储与索引">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wv-ce.github.io/2026/12/07/buaa-db-ch7/image.webp">
+  
+  
+  
+  <title>BUAA DB 第七章：存储管理和索引 - wv-ce</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/KaTeX/0.16.2/katex.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"wv-ce.github.io","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>Fluid</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="BUAA DB 第七章：存储管理和索引"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-07 10:00" pubdate>
+          2026年12月7日 上午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          8.4k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          70 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">BUAA DB 第七章：存储管理和索引</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <blockquote>
+<p>对应课件：<code>db_b_7.pdf</code>（第七章 存储管理和索引）。</p>
+</blockquote>
+<hr>
+<h2 id="引言：DBMS-体系结构与实现技术概览">引言：DBMS 体系结构与实现技术概览</h2>
+<h3 id="DBMS-体系结构与查询执行过程">DBMS 体系结构与查询执行过程</h3>
+<ol>
+<li>
+<p>DBMS 体系结构：</p>
+<ul>
+<li>应用程序（应用程序 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>∼</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">1 \sim n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∼</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span>）向数据库管理系统（DBMS）发送 SQL 语句（数据检索/更新），DBMS 访问数据库后返回 SQL 语句执行结果。</li>
+<li>在数据库系统环境（Database System）中，用户/程序员（Users/Programmers）通过应用程序/查询（Application Programs/Queries）调用 DBMS 软件（DBMS Software），其内部主要包含两大核心部分：
+<ul>
+<li>查询处理（Software to Process Queries/Programs）；</li>
+<li>存储管理（Software to Access Stored Data），向下访问元数据（Stored Database Definition (Meta-Data)）与存储数据库（Stored Database）。</li>
+</ul>
+</li>
+</ul>
+<p><img src="/2026/12/07/buaa-db-ch7/image.webp" srcset="/img/loading.gif" lazyload alt="DBMS 体系结构"></p>
+</li>
+<li>
+<p>DBMS 查询执行过程：</p>
+<ul>
+<li>查询处理：包括查询处理与优化（② 查询编译器）、查询执行（③ 执行引擎）。</li>
+<li>存储与访问管理：包括索引/文件管理（索引/文件/记录管理器）、缓冲区管理（⑥ 缓冲区管理器与缓冲区）、物理存储管理（存储管理器与底层存储），以及事务处理（事务管理器、日志和恢复、并发控制与锁表）。</li>
+<li>执行流程（对应图中 ①–⑩）：
+<ol>
+<li>① 用户/应用发出查询、更新请求（或事务命令），数据库管理员发出 DDL 命令经 DDL 编译器生成元数据；</li>
+<li>② 查询编译器结合元数据、统计数据生成查询计划；</li>
+<li>③ 执行引擎接收查询计划并执行；</li>
+<li>④ 向索引/文件/记录管理器发送对索引、文件和记录的请求；</li>
+<li>⑤ 向缓冲区管理器发送页命令；</li>
+<li>⑥ 缓冲区管理器管理缓冲区（⑩ 交互缓冲页，⑦ 返回数据、元数据、索引）；</li>
+<li>⑧ 向存储管理器发送读/写页请求；</li>
+<li>⑨ 存储管理器对底层存储执行实际读写；</li>
+<li>同时与日志和恢复（日志页）、并发控制（锁表）及事务管理器协同完成事务处理。</li>
+</ol>
+</li>
+</ul>
+<p><img src="/2026/12/07/buaa-db-ch7/image-1.webp" srcset="/img/loading.gif" lazyload alt="DBMS 查询执行过程"></p>
+</li>
+<li>
+<p>DBMS 实现技术主要内容：</p>
+<ul>
+<li>模式更新、数据查询、数据更新请求进入查询处理程序（与事务管理程序、存储管理程序协同，读写数据与元数据），全书第三部分实现技术对应如下：
+<ul>
+<li><strong>第七章 存储管理与索引</strong>：存储管理程序（Access Methods、Buffer Pool Manager、Disk Manager）；</li>
+<li><strong>第八章 查询处理与查询优化</strong>：查询处理程序（Query Planning、Operator Execution）；</li>
+<li><strong>第九章 事务处理技术</strong>：事务管理程序（Transactions）。</li>
+</ul>
+</li>
+</ul>
+<p><img src="/2026/12/07/buaa-db-ch7/image-2.webp" srcset="/img/loading.gif" lazyload alt="DBMS 实现技术主要内容"></p>
+</li>
+</ol>
+<div class="note note-info">
+            <p>本章核心内容与要阐述的三个问题：</p> <ul> <li>物理存储系统与数据存储结构：阐述 1. DBMS 如何在磁盘上以文件形式存储数据？</li> <li>缓冲区管理：阐述 2. DBMS 如何管理缓存，以及内外存数据交换？</li> <li>索引：阐述 3. DBMS 如何提高数据访问效率？</li> </ul> 
+          </div>
+<hr>
+<h2 id="一、物理存储系统">一、物理存储系统</h2>
+<h3 id="1-1-存储分级与不同存储访问时间">1.1 存储分级与不同存储访问时间</h3>
+<ul>
+<li>
+<p>存储分级（Storage Hierarchy）：</p>
+<ul>
+<li>CPU：<code>CPU Registers</code> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>↔</mo></mrow><annotation encoding="application/x-tex">\leftrightarrow</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">↔</span></span></span></span> <code>CPU Caches</code></li>
+<li>Memory：<code>DRAM</code></li>
+<li>Disk：<code>SSD</code> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>↔</mo></mrow><annotation encoding="application/x-tex">\leftrightarrow</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">↔</span></span></span></span> <code>HDD</code> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>↔</mo></mrow><annotation encoding="application/x-tex">\leftrightarrow</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">↔</span></span></span></span> <code>Network Storage</code></li>
+<li>自上而下：Faster, Smaller, Expensive（更快、更小、更贵） <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>⟷</mo></mrow><annotation encoding="application/x-tex">\longleftrightarrow</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.522em;vertical-align:-0.011em;"></span><span class="mrel">⟷</span></span></span></span> Slower, Larger, Cheaper（更慢、更大、更便宜）。</li>
+</ul>
+<p><img src="/2026/12/07/buaa-db-ch7/image-3.webp" srcset="/img/loading.gif" lazyload alt="存储分级"></p>
+</li>
+<li>
+<p>基本原则：</p>
+<ul>
+<li>数据只有放入内存才能被处理；</li>
+<li>DBMS 设定数据库的基本存储是在磁盘上，DBMS 管理内存与外存数据的交换。</li>
+</ul>
+</li>
+<li>
+<p>不同存储访问时间：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">存储介质</th>
+<th style="text-align:left">绝对访问时间</th>
+<th style="text-align:left">直观类比（按 L1 Cache 为 0.5 sec 缩放）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">L1 Cache Ref</td>
+<td style="text-align:left"><code>0.5 ns</code></td>
+<td style="text-align:left"><code>0.5 sec</code></td>
+</tr>
+<tr>
+<td style="text-align:left">L2 Cache Ref</td>
+<td style="text-align:left"><code>7 ns</code></td>
+<td style="text-align:left"><code>7 sec</code></td>
+</tr>
+<tr>
+<td style="text-align:left">DRAM</td>
+<td style="text-align:left"><code>100 ns</code></td>
+<td style="text-align:left"><code>100 sec</code></td>
+</tr>
+<tr>
+<td style="text-align:left">SSD</td>
+<td style="text-align:left"><code>150,000 ns</code></td>
+<td style="text-align:left"><code>1.7 days</code></td>
+</tr>
+<tr>
+<td style="text-align:left">HDD</td>
+<td style="text-align:left"><code>10,000,000 ns</code></td>
+<td style="text-align:left"><code>16.5 weeks</code></td>
+</tr>
+<tr>
+<td style="text-align:left">Network Storage</td>
+<td style="text-align:left"><code>~30,000,000 ns</code></td>
+<td style="text-align:left"><code>11.4 months</code></td>
+</tr>
+<tr>
+<td style="text-align:left">Tape Archives</td>
+<td style="text-align:left"><code>1,000,000,000 ns</code></td>
+<td style="text-align:left"><code>31.7 years</code></td>
+</tr>
+</tbody>
+</table>
+<p><img src="/2026/12/07/buaa-db-ch7/image-4.webp" srcset="/img/loading.gif" lazyload alt="不同存储访问时间"></p>
+</li>
+</ul>
+<div class="note note-primary">
+            <p>DBMS 存储管理的目标： 最小化磁盘和主存间传输存储块的数量，即<strong>最小化磁盘存取次数</strong>；实现手段是<strong>在主存中保持尽量多的块</strong>，使得上层要访问一个块时，它在主存中的概率最大。</p> 
+          </div>
+<h3 id="1-2-磁盘装置与磁盘访问时间">1.2 磁盘装置与磁盘访问时间</h3>
+<ul>
+<li>
+<p>磁盘结构：由盘片（platter）、磁道 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span>（track）、扇区 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span>（sector）、柱面 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span>（cylinder）、转轴（spindle）、读写头（read-write head）、磁盘臂（arm）与磁盘臂装置（arm assembly）等构成，盘片绕转轴旋转。</p>
+<p><img src="/2026/12/07/buaa-db-ch7/image-5.webp" srcset="/img/loading.gif" lazyload alt="磁盘装置结构"></p>
+</li>
+<li>
+<p>磁盘块/块：</p>
+<ul>
+<li><strong>块</strong>由若干个连续的扇区构成，是<strong>存储分配和检索的逻辑单元</strong>，大小一般在 4K-16K 之间，数据<strong>以块为单位</strong>在磁盘和主存之间传输。<strong>页面（page）通常指块（block）</strong>。</li>
+</ul>
+</li>
+<li>
+<p>磁盘访问时间：从发出读写请求到数据传输完成：</p>
+<ol>
+<li>寻道时间：磁盘臂定位时间，<code>2-20ms</code>。</li>
+<li>旋转时间：等待被访问的扇区出现在读写头下方的时间，<code>4-11ms</code>。</li>
+<li>传输时间：从磁盘读取数据或向磁盘存储数据的时间，每秒 <code>50M-200M</code>；磁盘块一般在 <code>4KB-16KB</code>，最小传输时间在 <code>0.2ms</code>。</li>
+</ol>
+</li>
+<li>
+<p>示例——读一个磁盘块（4 个扇区 16384 字节）：</p>
+<ul>
+<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>时间</mtext><mo>=</mo><mtext>寻道时间</mtext><mo>+</mo><mtext>旋转时间</mtext><mo>+</mo><mtext>传输时间</mtext></mrow><annotation encoding="application/x-tex">\text{时间} = \text{寻道时间} + \text{旋转时间} + \text{传输时间}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">时间</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord text"><span class="mord cjk_fallback">寻道时间</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord text"><span class="mord cjk_fallback">旋转时间</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">传输时间</span></span></span></span></span></li>
+<li>平均时间在 10ms 左右。</li>
+</ul>
+</li>
+</ul>
+<h3 id="1-3-物理存储管理器">1.3 物理存储管理器</h3>
+<ul>
+<li>定义：DBMS 负责<strong>磁盘上数据组织与存取操作</strong>的模块是<strong>物理存储管理器</strong>也称为<strong>磁盘管理器</strong>，是 DBMS 结构的最底层。</li>
+<li>职责与操作：
+<ul>
+<li>物理存储管理器<strong>以页/块为单位</strong>组织数据；</li>
+<li>负责<strong>数据存取</strong>以及在<strong>磁盘和主存之间的移动数据</strong>，主要操作包括<strong>页/块读、写、申请和释放</strong>。</li>
+</ul>
+</li>
+<li>实现方法：
+<ul>
+<li>利用操作系统的文件系统；</li>
+<li>DBMS 自己实现，可以支持跨平台，以及实现操作系统不提供的功能。</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2 id="二、数据存储结构-物理结构">二、数据存储结构 / 物理结构</h2>
+<h3 id="2-1-数据库文件的存储介质结构与文件组织">2.1 数据库文件的存储介质结构与文件组织</h3>
+<ul>
+<li>
+<p>数据库文件的存储介质结构：</p>
+<ul>
+<li><strong>数据库</strong>：由<strong>若干文件组成</strong>，这些文件<strong>采用专有格式</strong>。操作系统不能获取这些文件内容的任何信息。</li>
+<li><strong>文件</strong>：由<strong>若干个定长的存储块/页</strong>构成。</li>
+<li><strong>块/页</strong>：存储分配和数据传输的单位。一个块可以<strong>包含几个记录</strong>，每条记录被完全包含在单个块中。每个<strong>记录有唯一的标识符 ID</strong>（由块号和记录在块中的位置构成）。</li>
+<li><strong>记录</strong>：页内存储多个记录。</li>
+</ul>
+<p><img src="/2026/12/07/buaa-db-ch7/image-6.webp" srcset="/img/loading.gif" lazyload alt="数据库文件与内存缓冲池交互"></p>
+</li>
+<li>
+<p>文件组织：</p>
+<ul>
+<li>一个文件在逻辑上被组织为<strong>记录</strong>的序列，记录被映射到磁盘块上；</li>
+<li>文件中的记录有<strong>多种组织方式</strong>，支持<strong>记录在磁盘上的定位</strong>。</li>
+<li>逻辑结构与物理结构对应关系：表 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>↔</mo></mrow><annotation encoding="application/x-tex">\leftrightarrow</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">↔</span></span></span></span> 文件 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\to</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">→</span></span></span></span> 磁盘块 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\to</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">→</span></span></span></span> 块内数据（记录）（对应逻辑层记录：属性值；磁盘块物理地址按块号—盘面：柱面：扇区映射）。</li>
+</ul>
+<p><img src="/2026/12/07/buaa-db-ch7/image-7.webp" srcset="/img/loading.gif" lazyload alt="逻辑结构与物理结构映射"></p>
+</li>
+</ul>
+<h3 id="2-2-文件的磁盘块分配">2.2 文件的磁盘块分配</h3>
+<p>表/文件所占磁盘块的分配方法包括以下四种：</p>
+<ol>
+<li>连续分配——数据块被分配到连续的磁盘块上；</li>
+<li>链接分配——数据块中包含指向下个数据块的指针；</li>
+<li>按簇分配——簇是连续的几个磁盘块，簇之间指针连接；</li>
+<li>索引分配——索引块中存放指向数据块的指针。</li>
+</ol>
+<h3 id="2-3-数据库页-块结构">2.3 数据库页/块结构</h3>
+<ul>
+<li>
+<p>页/块基本概念：</p>
+<ul>
+<li>页/块是固定大小的数据块；</li>
+<li>可以包含元组/记录，元数据，索引，log 记录等；</li>
+<li>每个页有唯一标识符（ID），DBMS 将页 ID 映射为页的物理位置。</li>
+</ul>
+</li>
+<li>
+<p>页/块的结构：</p>
+<ul>
+<li>每个页由头部（Header）和数据（Data）构成；</li>
+<li>Header 包含了页中数据的元数据，例如：页大小、Checksum、DBMS 版本。</li>
+</ul>
+<p><img src="/2026/12/07/buaa-db-ch7/image-8.webp" srcset="/img/loading.gif" lazyload alt="数据库页基本结构"></p>
+</li>
+<li>
+<p><strong>分槽（slot）页结构</strong>（最常用的结构）：</p>
+<ul>
+<li>Header 记录了已使用的槽数、最后一个被使用槽的起始位置偏移量，以及一个槽数组（Slot Array）；</li>
+<li>槽数组保存了每个元组的起始位置偏移量；</li>
+<li>增加记录时，槽数组从开始到尾部的方向增长，而记录数据则从数据区的尾部到开始的方向增长。当槽数组与元组数据连接到一起时，认为页满；</li>
+<li>便于存储变长记录。</li>
+</ul>
+<p><img src="/2026/12/07/buaa-db-ch7/image-9.webp" srcset="/img/loading.gif" lazyload alt="分槽页结构及双向增长示意图"></p>
+</li>
+</ul>
+<h3 id="2-4-记录的结构">2.4 记录的结构</h3>
+<ul>
+<li>
+<p>记录是<strong>字节序列</strong>，DBMS 负责将该序列<strong>解释为属性类型和值</strong>：</p>
+<ul>
+<li>记录头部：包含元组的元数据，例如加锁信息等。</li>
+<li>记录数据：属性的实际数据。属性一般按表定义中的顺序存储。多数 DBMS 不允许一个记录大小超过一个页。</li>
+<li>唯一标识符 ID：
+<ul>
+<li>每个记录被分配了一个 ID；</li>
+<li>最常见的形式：页 ID +（offset 或槽）；</li>
+<li>应用程序不能依赖该 ID 进行唯一性标识。</li>
+</ul>
+</li>
+</ul>
+<p><img src="/2026/12/07/buaa-db-ch7/image-10.webp" srcset="/img/loading.gif" lazyload alt="记录的字节序列结构"></p>
+</li>
+</ul>
+<h3 id="2-5-文件的记录组织">2.5 文件的记录组织</h3>
+<p>文件中记录的组织方式主要有五种：</p>
+<ol>
+<li>
+<p>堆（Heap）：记录可以存放在文件空间中的任何位置。</p>
+<ul>
+<li>链表方式：在文件开始维护一个 header 页，该页存储了<strong>空白页链表</strong>头指针（Free Page List）和<strong>数据页链表</strong>头指针（Data Page List），每个页记录了当前包含的空槽数；</li>
+<li>页目录方式：DBMS 维护特殊页（Directory）保存文件中的数据页的位置，并记录每个页中空槽数。</li>
+</ul>
+<p><img src="/2026/12/07/buaa-db-ch7/image-11.webp" srcset="/img/loading.gif" lazyload alt="堆文件组织的链表方式与页目录方式"></p>
+</li>
+<li>
+<p>顺序（Sequential）：基于每个记录的搜索码值顺序排列。</p>
+<ul>
+<li><strong>搜索码</strong>：用于在文件中查找记录的任意属性或属性集合；</li>
+<li>通过<strong>指针把记录链接起来</strong>，每个记录的指针指向按搜索码排列的下一条记录；</li>
+<li>可以高效按某个搜索码处理记录（插入新记录如 <code>32222 Verdi Music 48000</code> 时可追加存放并调整前后指针链）。</li>
+</ul>
+<p><img src="/2026/12/07/buaa-db-ch7/image-12.webp" srcset="/img/loading.gif" lazyload alt="顺序文件组织与插入记录示意图"></p>
+</li>
+<li>
+<p>索引（Indexing）：按某种顺序有序存储。</p>
+<ul>
+<li>索引是指记录的关键字与相应记录的存储地址的对照表；</li>
+<li>索引文件由主文件和索引表构成：
+<ul>
+<li>索引表必须按关键字有序；</li>
+<li>主文件本身可以按主关键字有序组织（即索引顺序文件）或无序组织（即索引非顺序文件）。</li>
+</ul>
+</li>
+</ul>
+<p><img src="/2026/12/07/buaa-db-ch7/image-13.webp" srcset="/img/loading.gif" lazyload alt="索引顺序文件与索引非顺序文件示例"></p>
+</li>
+<li>
+<p>散列（Hashing）：在搜索码上的 hash 函数，计算出记录在文件中存放的块。</p>
+<ul>
+<li>设计哈希<strong>函数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo stretchy="false">(</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">h()</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">h</span><span class="mopen">(</span><span class="mclose">)</span></span></span></span></strong> 以及处理冲突的方法，计算出记录在文件中<strong>存放的块</strong>：
+<ul>
+<li>哈希函数<strong>将搜索码作为参数</strong>，并计算出一个 <strong><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[0, N-1]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">]</span></span></span></span> 区间中的整数</strong>，将具有键值 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 的记录 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>Record</mtext><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\text{Record}(k)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">Record</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mclose">)</span></span></span></span> 存储在对应 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">h(k)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">h</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mclose">)</span></span></span></span> 编号的桶（Bucket）中，一个文件由 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span> 个桶组成；</li>
+<li>桶号可以是相对块号，最终可以转换为外存空间上的物理地址；</li>
+<li>处理冲突方法：在散列值的个数多于一个桶时，形成一个主桶（Primary bucket pages）和多个溢出桶（Overflow pages）的列表。</li>
+</ul>
+</li>
+<li>二次检索：先利用哈希函数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo stretchy="false">(</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">h()</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">h</span><span class="mopen">(</span><span class="mclose">)</span></span></span></span> 确定项所在的主桶，再根据链表逐一找到每个溢出桶。</li>
+</ul>
+<p><img src="/2026/12/07/buaa-db-ch7/image-14.webp" srcset="/img/loading.gif" lazyload alt="散列文件组织与溢出桶链"></p>
+</li>
+<li>
+<p>聚集（Clustering）：将有联系的记录存储在同一个块上，以最小化 I/O 次数。</p>
+<ul>
+<li><strong>聚集码</strong>是一种属性，它定义了哪些记录被存储在一起；</li>
+<li>多表聚集：将多个关系存储于一个文件中，在每个块中存储两个或更多关系的相关记录。可以加快特定的连接查询，但会使单个表的访问变慢。</li>
+<li>示例：对于 <code>department</code> 与 <code>instructor</code> 两表执行如下连接查询时，按 <code>dept_name</code> 将同系记录聚簇存储在同一聚集文件结构中：<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs sql"><span class="hljs-keyword">Select</span> dept_name, building, budget, ID, name, salary<br><span class="hljs-keyword">From</span> department, instructor<br><span class="hljs-keyword">Where</span> department.dept_name <span class="hljs-operator">=</span> instructor.dept_name;<br></code></pre></td></tr></table></figure>
+</li>
+</ul>
+<p><img src="/2026/12/07/buaa-db-ch7/image-15.webp" srcset="/img/loading.gif" lazyload alt="多表聚集文件结构示例"></p>
+</li>
+</ol>
+<hr>
+<h2 id="三、缓冲区管理">三、缓冲区管理</h2>
+<h3 id="3-1-缓冲区管理系统">3.1 缓冲区管理系统</h3>
+<ul>
+<li>
+<p>缓冲区：是主存中可以<strong>存储磁盘块副本</strong>的区域。</p>
+</li>
+<li>
+<p>缓冲区管理器：<strong>负责缓存空间分配，内外存交换</strong>。<strong>块/页</strong>是存储分配和数据交换的单位。</p>
+</li>
+<li>
+<p>管理目标：最小化磁盘和主存间传输存储块的数量，即<strong>最小化磁盘存取次数</strong>；实现手段是在主存中保持尽量多的块。</p>
+</li>
+<li>
+<p>执行引擎需要操作某磁盘块时，<strong>通过资源管理器调用缓冲区管理</strong>：</p>
+<ul>
+<li>如果该块在缓冲区中，则返回该块在内存的地址；</li>
+<li>如果不在缓冲区，则为该块在缓冲区中分配空间，将块从磁盘读进缓冲区，并将内存地址返回给调用者。</li>
+</ul>
+<p><img src="/2026/12/07/buaa-db-ch7/image-16.webp" srcset="/img/loading.gif" lazyload alt="缓冲区管理系统工作示意图"></p>
+</li>
+</ul>
+<h3 id="3-2-缓冲区组织与管理">3.2 缓冲区组织与管理</h3>
+<ul>
+<li>
+<p>缓冲区组织：缓冲区被组织为一个固定大小<strong>页面数组</strong>，每个元素称为帧（frame），存放<strong>磁盘上的一个页/块</strong>。</p>
+</li>
+<li>
+<p>缓冲区<strong>元数据——页表</strong>（page table）：跟踪当前内存中<strong>所有页的访问情况</strong>，并保存了<strong>每个页的元数据</strong>，包括：</p>
+<ul>
+<li><strong>Dirty Flag</strong>：由修改页的线程设置，通知存储管理器该页必须写回磁盘。</li>
+<li><strong>Pin/Reference 计数器</strong>：在一页被进程读写操作前要钉住（pin），防止该页被移出，操作结束后解除钉（计数器减 1），只有计数器 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">= 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> 时，才能被移出或写回磁盘。</li>
+</ul>
+</li>
+<li>
+<p>缓冲区中的<strong>共享锁与排它锁</strong>：</p>
+<ul>
+<li>缓冲区管理器提供封锁系统，允许数据库进程以<strong>共享或排他模式封锁页</strong>，在完成操作后释放封锁；</li>
+<li>实现<strong>并发控制</strong>，<strong>读操作</strong>加共享锁，<strong>更新操作</strong>加排他锁；</li>
+<li><strong>加锁规则</strong>：一次只能由一个进程获得排它锁，共享锁与排它锁不能同时加，多个进程可以同时持有共享锁。</li>
+</ul>
+</li>
+<li>
+<p>缓冲区替换策略：</p>
+<ul>
+<li>最近最少使用（Least Recently Used）策略及其改进算法。</li>
+</ul>
+<p><img src="/2026/12/07/buaa-db-ch7/image-17.webp" srcset="/img/loading.gif" lazyload alt="缓冲区页表与缓冲池管理"></p>
+</li>
+</ul>
+<hr>
+<h2 id="四、索引">四、索引</h2>
+<h3 id="4-1-索引的基本概念与分类">4.1 索引的基本概念与分类</h3>
+<ul>
+<li>
+<p>索引文件构成：</p>
+<ul>
+<li>
+<p><strong>索引记录/索引项</strong>，是索引文件的记录，包括两个域：</p>
+<ul>
+<li><strong>索引域（搜索码）</strong>：存储数据文件中一个或一组域（属性）；</li>
+<li><strong>指针</strong>：指向索引域值为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span></span> 的记录所在磁盘块的地址。</li>
+</ul>
+<p><img src="/2026/12/07/buaa-db-ch7/image-18.webp" srcset="/img/loading.gif" lazyload alt="索引记录（索引项）结构"></p>
+</li>
+<li>
+<p>索引将表中的部分属性进行组织或排序，使得 DBMS 的执行引擎利用这些属性能够快速有效进行表的访问；</p>
+</li>
+<li>
+<p>DBMS 负责在执行查询时使用最恰当的索引。</p>
+</li>
+</ul>
+</li>
+<li>
+<p>索引的分类：</p>
+<ol>
+<li>
+<p>两种基本类型：</p>
+<ul>
+<li>排序索引：索引项是排序的；</li>
+<li>哈希索引：索引项使用索引域上的 hash 函数确定位置。</li>
+</ul>
+</li>
+<li>
+<p>聚集索引与非聚集索引：</p>
+<ul>
+<li>聚集索引：索引域/搜索码值的排列顺序与记录在文件中的排列顺序一致，也称为<strong>主索引（primary index）</strong>；</li>
+<li>非聚集索引：索引项排列的次序与文件中记录的排列顺序不同，也称为<strong>辅助索引（Secondary index）</strong>。</li>
+</ul>
+<p><img src="/2026/12/07/buaa-db-ch7/image-19.webp" srcset="/img/loading.gif" lazyload alt="辅助索引（非聚集索引）示例"></p>
+</li>
+<li>
+<p>稠密索引与稀疏索引：</p>
+<ul>
+<li>
+<p>稠密索引：对于文件中的<strong>每个搜索码值都有一个索引项</strong>。</p>
+<ul>
+<li>示例：<code>instructor</code> 表的索引按 <code>ID</code> 和 <code>dept_name</code> 分别建立的稠密索引：</li>
+</ul>
+<p><img src="/2026/12/07/buaa-db-ch7/image-20.webp" srcset="/img/loading.gif" lazyload alt="按 ID 与按 dept_name 建立的稠密索引示例"></p>
+<div class="note note-info">
+            <p>原课件第 28 页“按 dept_name 建立稠密索引”示意图中，最后一行 Gold 对应的 ID 印刷为 <code>33465</code>（同表前文及第 22 页中 Gold 的 ID 为 <code>33456</code>），此处忠实保留原图呈现。</p> 
+          </div>
+</li>
+<li>
+<p>稀疏索引：只有<strong>部分索引域/搜索码值有索引记录</strong>。当文件记录以索引域排序时，可以采用。</p>
+<ul>
+<li>利用<strong>稀疏索引查找索引域为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 的记录</strong>：在索引中<strong>定位小于 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 的最大索引域值</strong>，从该索引域指针指向的记录开始<strong>顺序查找</strong>；</li>
+<li>相比稠密索引，占空间小并且维护代价低，但定位记录慢。非聚集索引都是稠密索引。</li>
+</ul>
+<p><img src="/2026/12/07/buaa-db-ch7/image-21.webp" srcset="/img/loading.gif" lazyload alt="稀疏索引示例（有序主文件可用 vs 无序主文件不可用）"></p>
+</li>
+</ul>
+</li>
+<li>
+<p>多级索引：</p>
+<ul>
+<li>索引规模大，无法全部放入内存，导致性能下降时，对索引文件建立稀疏索引：
+<ul>
+<li>外层索引：基本索引的稀疏索引；</li>
+<li>内层索引：基本索引文件。</li>
+</ul>
+</li>
+</ul>
+<p><img src="/2026/12/07/buaa-db-ch7/image-22.webp" srcset="/img/loading.gif" lazyload alt="多级索引（外层索引与内层索引）"></p>
+</li>
+</ol>
+</li>
+</ul>
+<h3 id="4-2-树形索引、B-树与-B-树">4.2 树形索引、B 树与 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>B</mi><mo>+</mo></msup></mrow><annotation encoding="application/x-tex">B^+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7713em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7713em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">+</span></span></span></span></span></span></span></span></span></span></span> 树</h3>
+<h4 id="1-二叉树索引与多枝树索引">1. 二叉树索引与多枝树索引</h4>
+<ul>
+<li>二叉树索引：每个节点只有一个关键字（即搜索码），有两个指针，分别指向关键字值小于或大于当前节点值的节点（若按单侧顺序插入会退化为链表）。</li>
+<li>多枝树索引：每个节点有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi></mrow><annotation encoding="application/x-tex">D</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span></span></span></span>（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>≥</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">D \ge 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8193em;vertical-align:-0.136em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span>）个关键字值，则有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">D+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 个指针，每两个指针之间对应相邻关键字之间取值的区间。</li>
+</ul>
+<p><img src="/2026/12/07/buaa-db-ch7/image-23.webp" srcset="/img/loading.gif" lazyload alt="二叉树索引平衡与退化对比图"></p>
+<h4 id="2-B-树（平衡树）索引">2. B 树（平衡树）索引</h4>
+<ul>
+<li>是附加限制条件的索引树。<strong>限制了每个节点</strong>放置<strong>关键字与指针的最小和最大个数</strong>（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 值对特定树是固定的）：
+<ul>
+<li>根节点有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>2</mn><mo separator="true">,</mo><mi>n</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[2, n]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">n</span><span class="mclose">]</span></span></span></span> 个子节点；</li>
+<li>中间节点有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mo stretchy="false">⌈</mo><mi>n</mi><mi mathvariant="normal">/</mi><mn>2</mn><mo stretchy="false">⌉</mo><mo separator="true">,</mo><mi>n</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[\lceil n/2 \rceil, n]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[⌈</span><span class="mord mathnormal">n</span><span class="mord">/2</span><span class="mclose">⌉</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">n</span><span class="mclose">]</span></span></span></span> 个子节点；</li>
+<li>叶节点有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mo stretchy="false">⌈</mo><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>2</mn><mo stretchy="false">⌉</mo><mo separator="true">,</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[\lceil (n-1)/2 \rceil, n-1]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[⌈(</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/2</span><span class="mclose">⌉</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">]</span></span></span></span> 个记录指针。</li>
+</ul>
+</li>
+<li>从树根到叶节点<strong>每条路径的长度都相同</strong>，因此<strong>所有的叶节点都在同一层上</strong>。</li>
+<li>B 树的<strong>关键字是散布在各层上</strong>。</li>
+</ul>
+<p><img src="/2026/12/07/buaa-db-ch7/image-24.webp" srcset="/img/loading.gif" lazyload alt="B 树索引示例（n=4）"></p>
+<h4 id="3-B-树索引">3. <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>B</mi><mo>+</mo></msup></mrow><annotation encoding="application/x-tex">B^+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7713em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7713em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">+</span></span></span></span></span></span></span></span></span></span></span> 树索引</h4>
+<ul>
+<li>
+<p>基本定义：是 B 树的改进。把树中所有关键字都<strong>按递增次序从左到右安排在叶节点上</strong>，并且<strong>链接起来</strong>。<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>B</mi><mo>+</mo></msup></mrow><annotation encoding="application/x-tex">B^+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7713em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7713em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">+</span></span></span></span></span></span></span></span></span></span></span> 树能同时进行随机查找和顺序查找。</p>
+</li>
+<li>
+<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>B</mi><mo>+</mo></msup></mrow><annotation encoding="application/x-tex">B^+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7713em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7713em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">+</span></span></span></span></span></span></span></span></span></span></span> 树节点容量限制：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>B</mi><mo>+</mo></msup></mrow><annotation encoding="application/x-tex">B^+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7713em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7713em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">+</span></span></span></span></span></span></span></span></span></span></span> 树根节点、中间节点、叶节点的关键字与指针的最小和最大个数与 B 树相同（例如 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">n=4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span> 时，根节点值个数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>1</mn><mo separator="true">,</mo><mn>3</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[1, 3]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mclose">]</span></span></span></span>，中间节点值个数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>1</mn><mo separator="true">,</mo><mn>3</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[1, 3]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mclose">]</span></span></span></span>，叶节点值个数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>2</mn><mo separator="true">,</mo><mn>3</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[2, 3]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mclose">]</span></span></span></span>）。</p>
+</li>
+<li>
+<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>B</mi><mo>+</mo></msup></mrow><annotation encoding="application/x-tex">B^+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7713em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7713em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">+</span></span></span></span></span></span></span></span></span></span></span> 树典型节点结构：</p>
+<ul>
+<li>
+<p>每个节点最多包含 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 个搜索码/索引码/关键字值 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>K</mi><mn>2</mn></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>K</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">K_1, K_2, \dots, K_{n-1}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8917em;vertical-align:-0.2083em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span></span></span></span>，以及 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 个指针 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>P</mi><mn>2</mn></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>P</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">P_1, P_2, \dots, P_n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>：</p>
+<p><img src="/2026/12/07/buaa-db-ch7/image-25.webp" srcset="/img/loading.gif" lazyload alt="B+ 树典型节点结构"></p>
+</li>
+<li>
+<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">K_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 是索引码的值；</p>
+</li>
+<li>
+<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">P_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 对于<strong>非叶子节点是指向子节点的指针</strong>；对于<strong>叶子节点，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>P</mi><mn>2</mn></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>P</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">P_1, P_2, \dots, P_{n-1}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8917em;vertical-align:-0.2083em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span></span></span></span> 是指向记录或记录桶的指针</strong>，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">P_n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 指向下个叶子节点；</p>
+</li>
+<li>
+<p>节点中各索引码的值满足：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mn>1</mn></msub><mo>&lt;</mo><msub><mi>K</mi><mn>2</mn></msub><mo>&lt;</mo><msub><mi>K</mi><mn>3</mn></msub><mo>&lt;</mo><mo>⋯</mo><mo>&lt;</mo><msub><mi>K</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">K_1 &lt; K_2 &lt; K_3 &lt; \dots &lt; K_{n-1}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="minner">⋯</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8917em;vertical-align:-0.2083em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span></span></span></span>。</p>
+</li>
+</ul>
+</li>
+<li>
+<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>B</mi><mo>+</mo></msup></mrow><annotation encoding="application/x-tex">B^+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7713em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7713em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">+</span></span></span></span></span></span></span></span></span></span></span> 树示例（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">n=4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span>）：</p>
+<p><img src="/2026/12/07/buaa-db-ch7/image-26.webp" srcset="/img/loading.gif" lazyload alt="B+ 树索引完整示例（n=4）"></p>
+<div class="note note-danger">
+            <p><strong>课件勘误</strong>：此图中 Crick 这条线的起点错了，起点应该是在它左侧的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">P_3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 槽里。</p> 
+          </div>
+</li>
+<li>
+<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>B</mi><mo>+</mo></msup></mrow><annotation encoding="application/x-tex">B^+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7713em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7713em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">+</span></span></span></span></span></span></span></span></span></span></span> 树的查询：</p>
+<ul>
+<li>从树的<strong>根节点开始</strong>，通过比较查询码值 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi></mrow><annotation encoding="application/x-tex">v</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span></span></span></span> 与节点的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">k_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0315em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 值，<strong>向下遍历树</strong>，直到到达<strong>包含指定值的叶节点</strong>为止。如果在叶子节点中找到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mi>i</mi></msub><mo>=</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">k_i = v</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0315em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span></span></span></span>，则返回目标记录指针 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">p_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>；否则关系中不存在该值的记录。</li>
+</ul>
+<p><img src="/2026/12/07/buaa-db-ch7/image-27.webp" srcset="/img/loading.gif" lazyload alt="B+ 树的查询遍历结构"></p>
+</li>
+<li>
+<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>B</mi><mo>+</mo></msup></mrow><annotation encoding="application/x-tex">B^+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7713em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7713em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">+</span></span></span></span></span></span></span></span></span></span></span> 树的更新：</p>
+<ol>
+<li>
+<p>插入：</p>
+<ul>
+<li>采用<strong>查询算法定位</strong>插入的叶节点 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi></mrow><annotation encoding="application/x-tex">l</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span></span></span></span>，如果有空间则插入，否则需要<strong>拆分</strong>；</li>
+<li><strong>拆分</strong>：将节点 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi></mrow><annotation encoding="application/x-tex">l</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span></span></span></span> 的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 个码值的前 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>n</mi><mi mathvariant="normal">/</mi><mn>2</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[n/2]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">n</span><span class="mord">/2</span><span class="mclose">]</span></span></span></span> 放在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi></mrow><annotation encoding="application/x-tex">l</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span></span></span></span> 中，剩下值放在新节点中；将新节点<strong>插入 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi></mrow><annotation encoding="application/x-tex">l</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span></span></span></span> 的父节点</strong>中。如此<strong>自底向上递归处理</strong>，直到插入不再产生拆分或建立了一个新根节点为止。</li>
+<li>示例：插入 <code>name</code> 值为 <code>Adams</code> 的记录（叶子 <code>[Brandt, Califieri, Crick]</code> 满，插入后拆分为 <code>[Adams, Brandt]</code> 与 <code>[Califieri, Crick]</code>，并将 <code>Califieri</code> 上推至父节点）。</li>
+</ul>
+<p><img src="/2026/12/07/buaa-db-ch7/image-28.webp" srcset="/img/loading.gif" lazyload alt="B+ 树插入 Adams 拆分示例"></p>
+</li>
+<li>
+<p>删除：</p>
+<ul>
+<li>采用查询算法定位删除的叶节点 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi></mrow><annotation encoding="application/x-tex">l</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span></span></span></span> 进行删除，如果 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi></mrow><annotation encoding="application/x-tex">l</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span></span></span></span> 的码值个数低于下限，可能导致<strong>节点合并或重新分配</strong>；</li>
+<li><strong>合并或重新分配</strong>：如果删除后节点 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi></mrow><annotation encoding="application/x-tex">l</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span></span></span></span> 太小，将其<strong>与兄弟节点合并</strong>，<strong>并从父节点中删除</strong>，如此<strong>自底向上递归处理</strong>，直到根节点。如果在合并时，新节点码值数超过上限，则需要该节点与其兄弟节点之间重新分配指针。</li>
+<li>示例：删除 <code>&quot;Srinivasan&quot;</code> 前后的树结构变化（<code>[Srinivasan, Wu]</code> 删去 <code>Srinivasan</code> 后仅剩 <code>Wu</code>，低于下限 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>2</mn><mo separator="true">,</mo><mn>3</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[2, 3]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mclose">]</span></span></span></span>，与左兄弟 <code>[Mozart, Singh]</code> 合并为 <code>[Mozart, Singh, Wu]</code>，引起上层中间节点和根节点结构调整）。</li>
+</ul>
+<p><img src="/2026/12/07/buaa-db-ch7/image-29.webp" srcset="/img/loading.gif" lazyload alt="B+ 树删除 Srinivasan 合并/重分配示例"></p>
+</li>
+</ol>
+</li>
+</ul>
+<div class="note note-info">
+            <p>课件在插入拆分步骤中写作“将节点 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi></mrow><annotation encoding="application/x-tex">l</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span></span></span></span> 的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 个码值的前 <code>[n/2]</code> 放在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi></mrow><annotation encoding="application/x-tex">l</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span></span></span></span> 中”，按示例（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">n=4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span> 时共 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn></mrow><annotation encoding="application/x-tex">4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span> 个码值 <code>Adams, Brandt, Califieri, Crick</code> 拆分为前 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn></mrow><annotation encoding="application/x-tex">2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span> 个与后 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn></mrow><annotation encoding="application/x-tex">2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span> 个）对应 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">⌈</mo><mi>n</mi><mi mathvariant="normal">/</mi><mn>2</mn><mo stretchy="false">⌉</mo></mrow><annotation encoding="application/x-tex">\lceil n/2 \rceil</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">⌈</span><span class="mord mathnormal">n</span><span class="mord">/2</span><span class="mclose">⌉</span></span></span></span>（一般是向上取整 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">⌈</mo><mi>n</mi><mi mathvariant="normal">/</mi><mn>2</mn><mo stretchy="false">⌉</mo></mrow><annotation encoding="application/x-tex">\lceil n/2 \rceil</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">⌈</span><span class="mord mathnormal">n</span><span class="mord">/2</span><span class="mclose">⌉</span></span></span></span>，当 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 为偶数时与 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">⌊</mo><mi>n</mi><mi mathvariant="normal">/</mi><mn>2</mn><mo stretchy="false">⌋</mo></mrow><annotation encoding="application/x-tex">\lfloor n/2 \rfloor</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">⌊</span><span class="mord mathnormal">n</span><span class="mord">/2</span><span class="mclose">⌋</span></span></span></span> 相等）。</p> 
+          </div>
+<ul>
+<li>
+<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>B</mi><mo>+</mo></msup></mrow><annotation encoding="application/x-tex">B^+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7713em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7713em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">+</span></span></span></span></span></span></span></span></span></span></span> 树文件组织：</p>
+<ul>
+<li>在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>B</mi><mo>+</mo></msup></mrow><annotation encoding="application/x-tex">B^+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7713em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7713em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">+</span></span></span></span></span></span></span></span></span></span></span> 树文件组织中，<strong>叶节点存储的是记录而不是记录的指针</strong>；</li>
+<li>用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>B</mi><mo>+</mo></msup></mrow><annotation encoding="application/x-tex">B^+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7713em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7713em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">+</span></span></span></span></span></span></span></span></span></span></span> 树索引解决索引顺序文件组织（索引项的顺序与文件记录的顺序一致）的性能下降问题；</li>
+<li>插入和删除操作算法与 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>B</mi><mo>+</mo></msup></mrow><annotation encoding="application/x-tex">B^+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7713em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7713em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">+</span></span></span></span></span></span></span></span></span></span></span> 树索引相同。</li>
+</ul>
+<p><img src="/2026/12/07/buaa-db-ch7/image-30.webp" srcset="/img/loading.gif" lazyload alt="B+ 树文件组织示例"></p>
+</li>
+</ul>
+<h3 id="4-3-Hash-索引">4.3 Hash 索引</h3>
+<ul>
+<li>
+<p>基本概念：基于哈希表（Hash table）实现。哈希表将一个键值映射到表中一个位置来访问记录。</p>
+</li>
+<li>
+<p>哈希表包括两部分：</p>
+<ul>
+<li>哈希函数：将很大的 key 空间映射到比较小的域，用于计算桶/槽数组的元素序号；非用于加密算法的哈希函数；计算速度快且碰撞率低。</li>
+<li>哈希方案（scheme）：解决一个哈希值对应多条记录。最常使用溢出链接（Chaining）法。</li>
+</ul>
+<p><img src="/2026/12/07/buaa-db-ch7/image-31.webp" srcset="/img/loading.gif" lazyload alt="Hash 索引与桶链表结构"></p>
+</li>
+<li>
+<p>静态哈希与动态哈希：</p>
+<ul>
+<li>静态哈希：哈希表的大小是固定的。
+<ul>
+<li>文件增大时，太多的溢出桶将降低访问性能；</li>
+<li>数据规模缩小时，会造成空间浪费。</li>
+</ul>
+</li>
+<li>动态哈希：允许哈希表的大小动态修改。
+<ul>
+<li>定期重哈希：创建新的大的哈希表，把原表上的 key 重新哈希到新表上；</li>
+<li>线性哈希：以一种递增的方式重新哈希；</li>
+<li>重组的开销大。</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<div class="note note-success">
+            <p>Hash 索引的适用边界：</p> <ul> <li>适用于检索<strong>哈希码等于特定值</strong>的记录检索；</li> <li>不适用于区间值的检索，以及部分匹配检索；</li> <li>有很多重复值的列，不适于做 key。</li> </ul> 
+          </div>
+<hr>
+<blockquote>
+<p>上一章：<a href="/2026/12/06/buaa-db-ch6/">BUAA DB 第六章：数据库设计</a> ｜ <a href="/db/">BUAA DB 专栏导航</a> ｜ 下一章：<a href="/2026/12/08/buaa-db-ch8/">BUAA DB 第八章：查询处理与查询优化</a></p>
+<p>配套资料：<a target="_blank" rel="noopener" href="https://github.com/wv-ce/BUAA_DB">BUAA_DB GitHub 仓库</a> ｜ <a target="_blank" rel="noopener" href="https://github.com/wv-ce/BUAA_DB/tree/main/%E4%BD%9C%E4%B8%9A">平时作业解答</a> ｜ <a target="_blank" rel="noopener" href="https://github.com/wv-ce/BUAA_DB/blob/main/%E5%BE%80%E5%B9%B4%E9%A2%98%E8%A7%A3%E7%AD%94/2022-2023%E6%9C%9F%E6%9C%AB%E8%A7%A3%E7%AD%94.pdf">2022–2023 期末解答 PDF</a></p>
+</blockquote>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/BUAA-DB/" class="category-chain-item">BUAA DB</a>
+  
+  
+    <span>></span>
+    
+  <a href="/categories/BUAA-DB/%E7%90%86%E8%AE%BA%E7%AC%94%E8%AE%B0/" class="category-chain-item">理论笔记</a>
+  
+  
+
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/BUAA-DB/" class="print-no-link">#BUAA DB</a>
+      
+        <a href="/tags/%E5%AD%98%E5%82%A8%E4%B8%8E%E7%B4%A2%E5%BC%95/" class="print-no-link">#存储与索引</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>BUAA DB 第七章：存储管理和索引</div>
+      <div>https://wv-ce.github.io/2026/12/07/buaa-db-ch7/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>wv-ce</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月7日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/2026/12/08/buaa-db-ch8/" title="BUAA DB 第八章：查询处理与查询优化">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">BUAA DB 第八章：查询处理与查询优化</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/12/06/buaa-db-ch6/" title="BUAA DB 第六章：数据库设计">
+                        <span class="hidden-mobile">BUAA DB 第六章：数据库设计</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <span>© 2024 wv-ce</span> <i class="iconfont icon-love"></i> <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

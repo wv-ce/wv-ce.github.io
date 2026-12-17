@@ -1,0 +1,1339 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="wv-ce">
+  <meta name="keywords" content="wv-ce,博客,技术,随笔">
+  
+    <meta name="description" content="北航数据库系统原理第六章笔记：需求分析、E-R 概念模型设计、逻辑结构转换与物理设计。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="BUAA DB 第六章：数据库设计">
+<meta property="og:url" content="https://wv-ce.github.io/2026/12/06/buaa-db-ch6/index.html">
+<meta property="og:site_name" content="wv-ce">
+<meta property="og:description" content="北航数据库系统原理第六章笔记：需求分析、E-R 概念模型设计、逻辑结构转换与物理设计。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/06/buaa-db-ch6/image.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/06/buaa-db-ch6/image-1.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/06/buaa-db-ch6/image-2.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/06/buaa-db-ch6/image-3.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/06/buaa-db-ch6/image-4.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/06/buaa-db-ch6/image-5.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/06/buaa-db-ch6/image-6.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/06/buaa-db-ch6/image-7.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/06/buaa-db-ch6/image-8.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/06/buaa-db-ch6/image-9.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/06/buaa-db-ch6/image-10.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/06/buaa-db-ch6/image-11.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/06/buaa-db-ch6/image-12.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/06/buaa-db-ch6/image-13.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/06/buaa-db-ch6/image-14.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/06/buaa-db-ch6/image-15.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/06/buaa-db-ch6/image-16.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/06/buaa-db-ch6/image-17.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/06/buaa-db-ch6/image-18.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/06/buaa-db-ch6/image-19.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/06/buaa-db-ch6/image-20.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/06/buaa-db-ch6/image-21.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/06/buaa-db-ch6/image-22.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/06/buaa-db-ch6/image-23.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/06/buaa-db-ch6/image-24.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/06/buaa-db-ch6/image-25.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/06/buaa-db-ch6/image-26.webp">
+<meta property="og:image" content="https://wv-ce.github.io/2026/12/06/buaa-db-ch6/image-27.webp">
+<meta property="article:published_time" content="2026-12-06T10:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-17T10:04:07.558Z">
+<meta property="article:author" content="wv-ce">
+<meta property="article:tag" content="BUAA DB">
+<meta property="article:tag" content="数据库设计">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wv-ce.github.io/2026/12/06/buaa-db-ch6/image.webp">
+  
+  
+  
+  <title>BUAA DB 第六章：数据库设计 - wv-ce</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/KaTeX/0.16.2/katex.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"wv-ce.github.io","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>Fluid</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="BUAA DB 第六章：数据库设计"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-06 10:00" pubdate>
+          2026年12月6日 上午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          7.8k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          65 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">BUAA DB 第六章：数据库设计</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <blockquote>
+<p>对应课件 <code>db_b_6.pdf</code>（第六章 数据库设计）。</p>
+</blockquote>
+<p>在现实应用环境中，面对现实世界的数据集合，数据库设计需要解决三个核心问题：<strong>应该构造几个关系，每个关系有哪些属性构成？不同模式设计是否有好坏之分？如何保证得到好的关系模式设计？</strong> 数据库设计理论与方法由 E-R 法（用于构建数据概念模型）和关系数据理论（用于指导关系数据模型/关系模式的规范化）构成，旨在获得<strong>好的数据库模式</strong>并在 DBMS（MySQL 等）中建立数据库，以支持应用系统运行。</p>
+<p><img src="/2026/12/06/buaa-db-ch6/image.webp" srcset="/img/loading.gif" lazyload alt="数据库设计理论与方法总览"></p>
+<p>本章主要内容：</p>
+<ul>
+<li>数据库设计方法概述</li>
+<li>数据库设计的需求分析</li>
+<li>数据库概念结构设计</li>
+<li>数据库逻辑结构设计与物理结构设计</li>
+</ul>
+<p>本章要阐述的问题：</p>
+<ol>
+<li>数据库设计的任务是什么？</li>
+<li>数据库设计中的难点是什么，采用怎样的设计方法解决？</li>
+<li>怎样进行数据库设计的需求分析？</li>
+<li>如何利用 E-R 法进行应用系统的概念模型设计？</li>
+<li>数据库的逻辑结构设计和物理结构设计的主要内容是什么？</li>
+</ol>
+<hr>
+<h2 id="一、数据库设计方法概述">一、数据库设计方法概述</h2>
+<h3 id="1-1-什么是数据库设计">1.1 什么是数据库设计</h3>
+<ul>
+<li>定义：是指对于一个给定的应用环境，<strong>设计优化的数据库逻辑结构和物理结构</strong>，建立数据库，使之能够有效地存储数据，为开发满足用户需求的应用系统奠定基础。</li>
+<li>数据库设计的特点：
+<ul>
+<li>要把<strong>数据设计</strong>和<strong>处理设计</strong>密切结合起来；</li>
+<li>与硬件、软件和管理紧密相关。</li>
+</ul>
+</li>
+</ul>
+<p>在数据库系统中，数据库设计最终落实到由外模式、模式、内模式及外模式/模式映像、模式/内模式映像构成的数据库系统体系结构之上：</p>
+<p><img src="/2026/12/06/buaa-db-ch6/image-1.webp" srcset="/img/loading.gif" lazyload alt="数据库系统体系结构与三级模式两级映像"></p>
+<h3 id="1-2-数据库设计的手工试凑法方法">1.2 数据库设计的手工试凑法方法</h3>
+<ul>
+<li><strong>手工试凑法（直接设计法）</strong>：根据应用的数据要求与处理要求，直接设计数据库的结构。</li>
+</ul>
+<p><img src="/2026/12/06/buaa-db-ch6/image-2.webp" srcset="/img/loading.gif" lazyload alt="数据库设计——手工试凑法流程"></p>
+<ul>
+<li>缺点：
+<ol>
+<li><strong>数据间关系复杂，使用要求各式各样，很难仅凭经验进行设计</strong>；</li>
+<li>把数据的逻辑结构、物理结构、处理要求等一起考虑，很难对模式进行评价和优化。用户需求一旦发生变化，数据结构很难随之发生变化；</li>
+<li>数据库设计与具体的 DBMS 紧密结合，移植困难；</li>
+<li>缺乏文档资料，难于与用户交流，对设计难于评审；</li>
+<li>难以由多个人合作进行设计。</li>
+</ol>
+</li>
+</ul>
+<h3 id="1-3-数据库中的数据模型">1.3 数据库中的数据模型</h3>
+<p>数据库设计本质上是从现实世界经由认识、抽象进入信息世界（概念模型），再经过转换进入机器世界（数据模型）的过程：</p>
+<p><img src="/2026/12/06/buaa-db-ch6/image-3.webp" srcset="/img/loading.gif" lazyload alt="现实世界、信息世界与机器世界的模型转换过程"></p>
+<h3 id="1-4-数据库规范设计方法">1.4 数据库规范设计方法</h3>
+<ul>
+<li><strong>规范设计法</strong>：运用软件工程的思想和方法，把<strong>整个设计过程划分为若干阶段</strong>，把复杂的大问题分为若干相对简单的小问题，<strong>每个阶段只解决整个设计中的部分问题</strong>。</li>
+<li>特点：规范设计法是<strong>迭代和逐步求精</strong>的过程，每一过程完成时要进行设计分析，产生各种设计文档，并组织评审和用户交流，如不满足要求则进行修改。</li>
+</ul>
+<p><img src="/2026/12/06/buaa-db-ch6/image-4.webp" srcset="/img/loading.gif" lazyload alt="数据库规范设计法六阶段流程"></p>
+<p>按照规范设计方法，数据库设计分为以下<strong>六个阶段</strong>：</p>
+<ol>
+<li>需求分析</li>
+<li>概念结构设计</li>
+<li>逻辑结构设计</li>
+<li>物理结构设计</li>
+<li>数据库实施</li>
+<li>数据库运行和维护</li>
+</ol>
+<h3 id="1-5-数据库设计阶段概述与基本步骤">1.5 数据库设计阶段概述与基本步骤</h3>
+<ol>
+<li>需求分析：对应用环境进行详细调查，<strong>收集支持系统目标的基础数据及其处理</strong>。</li>
+<li>数据库概念结构设计：通过对用户需求进行综合、归纳与抽象，<strong>形成独立于数据库逻辑结构与具体 DBMS 的概念模型</strong>，可以用 <strong>E-R 图</strong>等表示。</li>
+<li>数据库逻辑结构设计：将概念结构转换为某个 DBMS 所支持的<strong>数据模型</strong>，并进行优化。再将得到的逻辑结构转换成特定的 DBMS 能处理的<strong>模式、子模式</strong>（子模式就是外模式）。</li>
+<li>数据库物理结构设计：设计数据库在物理设备上的<strong>存储结构和存取方法</strong>。一般分为两步：一是确定数据库的内模式；二是对物理结构进行时间与空间效率的评价。</li>
+<li>数据库实施：是<strong>建立数据库</strong>的过程。用 DBMS 的 DDL（模式描述语言）描述三级模式，并调试产生目标模式。开发应用程序，组织数据入库并试运行。</li>
+<li>数据库运行和维护：在数据库正式运行后，由 DBA 执行<strong>对数据库经常性的维护工作</strong>，包括数据库转储与恢复、数据库控制、数据库性能监控、数据库的重组与重构。</li>
+</ol>
+<p>在六阶段数据库设计的不同阶段，逐步形成了数据库的各级模式：</p>
+<p><img src="/2026/12/06/buaa-db-ch6/image-5.webp" srcset="/img/loading.gif" lazyload alt="六阶段数据库设计与各级模式形成对应关系"></p>
+<hr>
+<h2 id="二、数据库设计的需求分析">二、数据库设计的需求分析</h2>
+<h3 id="2-1-需求分析的目标">2.1 需求分析的目标</h3>
+<p>需求分析阶段的目标是收集支持系统应用目标的基础数据及其处理。调查的<strong>重点是“数据”和“处理”</strong>，包括：</p>
+<ol>
+<li><strong>处理要求</strong>：指用户要完成什么<strong>处理功能</strong>，对处理的响应时间和处理方式的要求。</li>
+<li><strong>信息要求</strong>：指系统中所涉及的<strong>数据及数据之间的联系</strong>。具体收集数据的名称、类型、长度等，确定数据之间联系的类型。</li>
+<li><strong>安全性与完整性的要求</strong>。</li>
+</ol>
+<h3 id="2-2-需求分析的方法">2.2 需求分析的方法</h3>
+<p>需求分析分为两个阶段：</p>
+<ol>
+<li>调查用户实际要求，与用户达成共识；</li>
+<li>分析、表达用户的需求：
+<ul>
+<li>用<strong>数据流图</strong>表达数据和处理之间的关系；</li>
+<li>用<strong>数据字典</strong>描述系统中各类数据。</li>
+</ul>
+</li>
+</ol>
+<h3 id="2-3-需求的表达">2.3 需求的表达</h3>
+<h4 id="1-数据流图（Data-Flow-Diagram，DFD-图）">1. 数据流图（Data Flow Diagram，DFD 图）</h4>
+<ul>
+<li>定义：以图形方式来表达<strong>系统的功能、数据在系统内部的逻辑流向和逻辑变换过程</strong>。</li>
+<li>基本要素：数据来源、数据流、处理、数据存储、数据输出。</li>
+</ul>
+<p><img src="/2026/12/06/buaa-db-ch6/image-6.webp" srcset="/img/loading.gif" lazyload alt="数据流图基本元素示意图"></p>
+<ul>
+<li>分析方法：采用结构化分析方法 SA 从最上层的系统组织机构入手，<strong>自顶向下逐步分解处理功能以及它们所用的数据</strong>，形成若干层次的数据流图。</li>
+</ul>
+<p><img src="/2026/12/06/buaa-db-ch6/image-7.webp" srcset="/img/loading.gif" lazyload alt="结构化分析（SA）多层数据流图分解示意图"></p>
+<p>数据流图示例：销售管理系统（包含顶层图、0 层图与 1 层图）：</p>
+<p><img src="/2026/12/06/buaa-db-ch6/image-8.webp" srcset="/img/loading.gif" lazyload alt="销售管理系统数据流图示例"></p>
+<h4 id="2-数据字典（Data-Dictionary）">2. 数据字典（Data Dictionary）</h4>
+<ul>
+<li>定义：是对数据的集中的系列说明。包含<strong>每一个数据元素的名字、含义等</strong>各方面的描述。</li>
+<li>建立步骤：
+<ol>
+<li>从<strong>数据流图</strong>中提取出所有<strong>原子数据项</strong>；</li>
+<li>把<strong>有联系的数据项</strong>组合起来形成<strong>数据组</strong>；</li>
+<li>以数据组为单位，写出<strong>数据项的如下定义</strong>：
+<ul>
+<li><strong>语义定义</strong>：名字，实际含义等；</li>
+<li><strong>类型定义</strong>：数据类型、数据宽度、小数位数等；</li>
+<li><strong>完整性约束定义</strong>：值约束、空值约束以及其他比较复杂的完整性约束；</li>
+</ul>
+</li>
+<li>根据用户和实际领域的信息模型需要<strong>补充其他数据项及其定义</strong>。</li>
+</ol>
+</li>
+<li>进一步说明：
+<ul>
+<li>数据字典还可以包括数据在系统内的传输路径、数据存储位置和处理过程信息等；</li>
+<li><strong>需求分析阶段</strong>的数据字典，可看成是<strong>数据元素表</strong>；而在<strong>数据库实施阶段</strong>建立起的<strong>数据字典</strong>，是数据库系统重要组成部分。</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2 id="三、数据库概念结构设计">三、数据库概念结构设计</h2>
+<h3 id="3-1-E-R-法概述">3.1 E-R 法概述</h3>
+<ul>
+<li>E-R 法的思想：用 <strong>E-R 图</strong>描述现实世界的信息，这种信息结构称为<strong>概念结构（概念模型）</strong>，然后根据具体系统的要求将概念结构转换成特定系统所能接受的逻辑结构（层次、网状、关系）。</li>
+<li>概念模型的作用：概念模型用于信息世界建模，是现实世界到信息世界的抽象，是用户和数据库设计人员进行交流的语言。</li>
+<li>E-R 法由<strong>两部分组成</strong>：
+<ol>
+<li>用 E-R 图描述现实世界；</li>
+<li>将 E-R 图转换成相应的数据模型。</li>
+</ol>
+</li>
+</ul>
+<div class="note note-info">
+            <p>原课件第 19 页中错写成“信息世界建摸”。</p> 
+          </div>
+<h3 id="3-2-E-R-图的组成与语义扩充">3.2 E-R 图的组成与语义扩充</h3>
+<h4 id="1-E-R-图的组成：实体、联系、属性">1. E-R 图的组成：实体、联系、属性</h4>
+<ul>
+<li><strong>实体</strong>：用<strong>长方形</strong>表示实体型，在框内写上实体名。</li>
+<li><strong>属性</strong>：用<strong>椭圆形</strong>表示实体的属性，并用<strong>无向边把实体与其属性连接</strong>起来。</li>
+<li><strong>联系</strong>：用<strong>菱形</strong>表示实体间的联系，菱形框内写上联系名。用<strong>无向边把菱形分别与有关实体相连</strong>，在<strong>无向边旁标上联系的类型</strong>。若联系也具有属性，则<strong>属性和菱形也用无向边连接上</strong>。</li>
+</ul>
+<p>例：学生与课程选修 E-R 图（主码属性下划线标出）：</p>
+<p><img src="/2026/12/06/buaa-db-ch6/image-9.webp" srcset="/img/loading.gif" lazyload alt="学生-选修-课程E-R图示例"></p>
+<h4 id="2-实体间联系的多样性">2. 实体间联系的多样性</h4>
+<ul>
+<li>同一个实体集内部各实体之间也可以存在一对一、一对多、多对多的联系（图 a）；</li>
+<li>三个或多个实体型间可能具有联系（图 b）；</li>
+<li>两个实体型之间可具有多种联系（图 c）。</li>
+</ul>
+<p><img src="/2026/12/06/buaa-db-ch6/image-10.webp" srcset="/img/loading.gif" lazyload alt="实体间联系的三种典型形态"></p>
+<h4 id="3-E-R-图实体之间联系的语义扩充">3. E-R 图实体之间联系的语义扩充</h4>
+<ol>
+<li>存在依赖（E）：子女实体存在依赖于职工实体的存在，则称子女实体是弱实体（图 1）。</li>
+<li>标识依赖（E&amp;I）：如果实体不能由它自己的属性来唯一标识，而必须通过与它相联系的另一实体一起来标识，那么称该实体标识依赖于另一个实体（图 2）。</li>
+<li>实体的子类：如教职工（姓名、性别、年龄）包含子类教师、实验员、行政人员（图 3）。
+<ul>
+<li>子类可继承父类的属性，子类也可以附加某些属性；</li>
+<li>子类之间的交不一定为空。</li>
+</ul>
+</li>
+</ol>
+<p><img src="/2026/12/06/buaa-db-ch6/image-11.webp" srcset="/img/loading.gif" lazyload alt="E-R图联系语义扩充：存在依赖、标识依赖与实体的子类"></p>
+<h3 id="3-3-应用系统的概念结构设计方法">3.3 应用系统的概念结构设计方法</h3>
+<p>应用系统<strong>规模庞大，数据复杂</strong>，设计概念结构通常有四类方法：</p>
+<ul>
+<li><strong>自顶向下</strong>：首先定义<strong>全局概念结构框架</strong>，然后逐步细化。</li>
+<li><strong>自底向上</strong>：首先定义<strong>各局部应用概念结构</strong>，然后将其集成起来。</li>
+<li><strong>逐步扩张</strong>：首先定义<strong>核心概念结构</strong>，然后向外扩充。</li>
+<li><strong>混合策略</strong>：自顶向下设计<strong>全局概念框架</strong>，自底向上设计<strong>各局部概念结构</strong>。</li>
+</ul>
+<p>最常用的方法是<strong>自底向上</strong>方法。</p>
+<p>自底向上的 E-R 图设计方法示例（工厂管理信息系统由物资管理、销售管理、劳动人事管理三个子系统的分 E-R 图集成为总 E-R 图）：</p>
+<p><img src="/2026/12/06/buaa-db-ch6/image-12.webp" srcset="/img/loading.gif" lazyload alt="工厂管理信息系统自底向上E-R图设计示例"></p>
+<p>自底向上设计概念结构分为两个阶段：</p>
+<ol>
+<li>局部 E-R 图设计（阶段 1）</li>
+<li>综合局部 E-R 图形成总 E-R 图（阶段 2）</li>
+</ol>
+<p><img src="/2026/12/06/buaa-db-ch6/image-13.webp" srcset="/img/loading.gif" lazyload alt="自底向上概念结构设计的两个阶段"></p>
+<h3 id="3-4-局部-E-R-图设计与实体模型调整原则">3.4 局部 E-R 图设计与实体模型调整原则</h3>
+<h4 id="1-局部-E-R-图设计步骤">1. 局部 E-R 图设计步骤</h4>
+<ol>
+<li><strong>选择局部应用</strong>；</li>
+<li>以需求分析中得到的<strong>数据元素表</strong>为基础，建立<strong>实体模型</strong>；</li>
+<li>确定实体之间的<strong>联系类型</strong>；</li>
+<li>用 E-R 图表示这些实体与实体之间的联系，<strong>形成分 E-R 图</strong>。</li>
+</ol>
+<h4 id="2-局部-E-R-图中的实体模型设计与数据抽象机制">2. 局部 E-R 图中的实体模型设计与数据抽象机制</h4>
+<ul>
+<li>建立实体模型的<strong>关键</strong>：确定<strong>实体及其属性</strong>。</li>
+<li>实体模型的建立方法：对数据字典进行<strong>初步抽象，得到实体和属性</strong>，然后再<strong>按原则进行必要调整</strong>。</li>
+<li>数据抽象机制：
+<ul>
+<li><strong>分类</strong>：定义某一概念作为现实世界中<strong>一组对象的类型</strong>。这些对象具有某些共同的特性和行为，如<strong>实体型</strong>。</li>
+<li><strong>聚集</strong>：定义某一<strong>类型的组成成分</strong>，如<strong>属性的聚集</strong>组成了实体型。</li>
+<li><strong>概括</strong>：定义<strong>类型之间的一种子集联系</strong>。</li>
+</ul>
+</li>
+</ul>
+<h4 id="3-实体模型的调整原则">3. 实体模型的调整原则</h4>
+<ul>
+<li>调整原则（1）：作为属性，不能再具有需要描述的性质。<strong>属性必须是不可分的数据项</strong>，不能是另一些属性的聚集。
+<ul>
+<li>例如：职工的属性“职称”若还有工资、住房标准等性质，则“职称”应独立为实体，通过“聘任”（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>:</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n:1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>）联系与“职工”相连。</li>
+</ul>
+</li>
+</ul>
+<p><img src="/2026/12/06/buaa-db-ch6/image-14.webp" srcset="/img/loading.gif" lazyload alt="实体模型调整原则（1）示例"></p>
+<ul>
+<li>调整原则（2）：<strong>属性不能与其他实体具有联系</strong>，即 E-R 图中所表示的联系是实体之间的联系。
+<ul>
+<li>例如：病人属性“病房号”不能直接与实体“医生”发生“主管”联系，应将“病房”抽象为实体，“病人”<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>:</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n:1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>“住在”“病房”，“病房”<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>:</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n:1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 由“医生”“主管”。</li>
+</ul>
+</li>
+</ul>
+<p><img src="/2026/12/06/buaa-db-ch6/image-15.webp" srcset="/img/loading.gif" lazyload alt="实体模型调整原则（2）示例"></p>
+<ul>
+<li>调整原则（3）：<strong>实体和描述它的属性之间保持 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>:</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1:1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 或 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>:</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n:1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> （多个实体可以共享同一个属性值，但每个实体在这个属性上只对应 1 个值）的联系</strong>。对于 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>:</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">1:n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 或 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>:</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">n:m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> 联系，要进行调整，一般可将该属性上升为实体。
+<ul>
+<li>例如：一个学生可选修多门课程，“课程号”与“学生”是多对多联系，应将“课程”上升为实体，通过“选修”（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>:</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">m:n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span>，带属性“成绩”）联系。</li>
+</ul>
+</li>
+</ul>
+<p><img src="/2026/12/06/buaa-db-ch6/image-16.webp" srcset="/img/loading.gif" lazyload alt="实体模型调整原则（3）示例"></p>
+<p>示例——某工厂信息系统的局部 E-R 图（生产部门与供应部门）：</p>
+<p><img src="/2026/12/06/buaa-db-ch6/image-17.webp" srcset="/img/loading.gif" lazyload alt="某工厂信息系统生产部门与供应部门局部E-R图"></p>
+<h3 id="3-5-综合分-E-R-图形成总-E-R-图">3.5 综合分 E-R 图形成总 E-R 图</h3>
+<p>设计总 E-R 图（全局概念模式）可以有两种方法：</p>
+<ul>
+<li>多个分 E-R 图一次集成（a）；</li>
+<li>逐步集成，用累加的方式一次集成两个分 E-R 图（b）。</li>
+</ul>
+<p>集成局部 E-R 图的步骤：</p>
+<ol>
+<li><strong>合并</strong>：<strong>解决冲突</strong>，将各分 E-R 图合并起来生成<strong>初步 E-R 图</strong>；</li>
+<li><strong>修改和重构</strong>：<strong>消除不必要的冗余</strong>，生成<strong>基本 E-R 图</strong>。</li>
+</ol>
+<p><img src="/2026/12/06/buaa-db-ch6/image-18.webp" srcset="/img/loading.gif" lazyload alt="分E-R图集成方法（a）一次集成与（b）逐步集成"></p>
+<h4 id="1-局部-E-R-图的合并与消除冲突">1. 局部 E-R 图的合并与消除冲突</h4>
+<p>合并分 E-R 图，<strong>消除冲突，生成初步 E-R 图</strong>。冲突主要包括：<strong>属性冲突、命名冲突和结构冲突</strong>。</p>
+<ol>
+<li><strong>属性冲突</strong>：属性的类型、取值范围或取值集合不同，或属性取值单位冲突。
+<ul>
+<li><strong>解决</strong>——讨论协商解决。</li>
+</ul>
+</li>
+<li><strong>命名冲突</strong>：包括属性名、实体名、联系名之间的同名异义、异名同义：
+<ul>
+<li>同名异义：不同意义的对象具有相同的名字；</li>
+<li>同义异名：相同意义的对象具有不同名字。</li>
+<li><strong>解决</strong>——建立命名表，统一命名，异名同义的名字可标为别名。</li>
+</ul>
+</li>
+<li><strong>结构冲突</strong>：
+<ul>
+<li>同一<strong>对象</strong>在不同应用中有<strong>不同抽象</strong>（如在一应用中为实体，在另一应用中为属性）。
+<ul>
+<li><strong>解决</strong>——遵守实体与属性的划分原则，把属性变为实体或实体变为属性，使<strong>同一对象具有相同的抽象</strong>。</li>
+</ul>
+</li>
+<li>同一<strong>实体</strong>在不同分 E-R 图中<strong>属性个数、次序不同</strong>。
+<ul>
+<li><strong>解决</strong>——同一实体的属性通常取<strong>分 E-R 图中属性的并</strong>，再适当调整次序。</li>
+</ul>
+</li>
+<li>实体之间的<strong>联系</strong>在不同分 E-R 图中<strong>呈现不同类型</strong>。
+<ul>
+<li><strong>解决</strong>——根据语义加以<strong>综合或调整</strong>（例如在分图中 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span> 与 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span> 分别通过 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>l</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">l_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0197em;">l</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0197em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 和参与 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi></mrow><annotation encoding="application/x-tex">C</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span></span></span></span> 的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>l</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">l_2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0197em;">l</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0197em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 相连，合并后保留两者）。</li>
+</ul>
+</li>
+</ul>
+</li>
+</ol>
+<p><img src="/2026/12/06/buaa-db-ch6/image-19.webp" srcset="/img/loading.gif" lazyload alt="结构冲突中实体联系不同形态的综合处理"></p>
+<p>示例：合并前文工厂信息系统设计中的两个分 E-R 图，消除属性冲突、命名冲突、结构冲突，建立初步 E-R 图：</p>
+<ul>
+<li>命名冲突：生产部门产品主码“编号”与供应部门“产品号”异名同义，统一为“产品号”；</li>
+<li>结构冲突：“零件”中的属性“材料号、耗用量”在供应部门中抽象为实体“材料”，因此合并后“零件”通过联系“消耗”（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>:</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n:1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>，带属性“耗用量”）与“材料”相连，并将“产品”的属性取并集（产品号、产品名、性能、价格）。</li>
+</ul>
+<p><img src="/2026/12/06/buaa-db-ch6/image-20.webp" srcset="/img/loading.gif" lazyload alt="合并生产与供应部门局部E-R图生成的初步E-R图"></p>
+<h4 id="2-修改初步-E-R-图设计基本-E-R-图（消除冗余）">2. 修改初步 E-R 图设计基本 E-R 图（消除冗余）</h4>
+<p>初步 E-R 图中可能存在<strong>冗余的数据</strong>和<strong>冗余的联系</strong>：</p>
+<ul>
+<li>冗余的数据：是指可由基本数据导出的数据；</li>
+<li>冗余的联系：是指可由其它联系导出的联系。</li>
+</ul>
+<p>消除冗余有两种方法：</p>
+<p><strong>(1) 分析法消除冗余</strong></p>
+<p><img src="/2026/12/06/buaa-db-ch6/image-21.webp" srcset="/img/loading.gif" lazyload alt="分析法识别并消除初步E-R图中的冗余数据与冗余联系"></p>
+<ul>
+<li>因为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mn>3</mn></msub><mo>=</mo><msub><mi>Q</mi><mn>1</mn></msub><mo>×</mo><msub><mi>Q</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">Q_3 = Q_1 \times Q_2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">Q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">Q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">Q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>，所以 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">Q_3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">Q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 是冗余的数据；</li>
+<li>产品和材料之间的联系“使用”可以从产品与零件、零件与材料的联系导出，所以是冗余的联系也可消去。</li>
+</ul>
+<p>消去冗余后的基本 E-R 图如下：</p>
+<p><img src="/2026/12/06/buaa-db-ch6/image-22.webp" srcset="/img/loading.gif" lazyload alt="消除冗余后生成的基本E-R图"></p>
+<p><strong>(2) 规范化方法消除冗余联系</strong></p>
+<ol>
+<li>把 E-R 图中实体用符号表示；</li>
+<li>对每一对 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>:</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n:1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>:</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1:1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 或 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>:</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">n:m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> 联系表示为实体码之间的函数依赖表达式 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>→</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">X \to Y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span></span></span></span>；</li>
+<li>利用函数依赖集的最小覆盖算法进行极小化处理。设原函数依赖表达式集合为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi></mrow><annotation encoding="application/x-tex">F</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span></span></span></span>，最小覆盖集为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi></mrow><annotation encoding="application/x-tex">G</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">G</span></span></span></span>，则 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mi>F</mi><mo>−</mo><mi>G</mi></mrow><annotation encoding="application/x-tex">D = F - G</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">G</span></span></span></span>；</li>
+<li>考察 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi></mrow><annotation encoding="application/x-tex">D</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span></span></span></span> 中每一个函数依赖表达式，确定是否冗余联系；</li>
+<li>去掉冗余联系后形成基本 E-R 图。</li>
+</ol>
+<div class="note note-primary">
+            <p>注意：并非所有在拓扑上形成环路或可推导的联系都必须删除。实际设计中还需结合业务查询效率与语义需求确认（如有时保留冗余联系是为了避免频繁多表连接，需与物理/逻辑优化阶段权衡）。</p> 
+          </div>
+<hr>
+<h2 id="四、数据库逻辑结构设计">四、数据库逻辑结构设计</h2>
+<h3 id="4-1-逻辑结构设计的任务与步骤">4.1 逻辑结构设计的任务与步骤</h3>
+<ul>
+<li>任务：把概念结构转换为选用的 DBMS 所支持的数据模型的过程。</li>
+<li>任务和步骤：
+<ol>
+<li>形成初始关系数据库模式；</li>
+<li>关系模式规范化；</li>
+<li>关系模式优化；</li>
+<li>子模式定义。</li>
+</ol>
+</li>
+</ul>
+<p><img src="/2026/12/06/buaa-db-ch6/image-23.webp" srcset="/img/loading.gif" lazyload alt="数据库逻辑结构设计任务与步骤流程"></p>
+<h3 id="4-2-E-R-图向关系模型的转换规则">4.2 E-R 图向关系模型的转换规则</h3>
+<h4 id="1-基本实体与联系的转换规则">1. 基本实体与联系的转换规则</h4>
+<ul>
+<li>实体型转换：<strong>一个实体型转换为一个关系模式</strong>。实体的属性就是关系的属性，实体的码就是关系的码。</li>
+<li>联系转换：<strong>一个联系转换为一个关系模式</strong>。与该联系相连的<strong>各实体的码以及联系的属性</strong>转换为关系的属性：
+<ul>
+<li>若联系为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>:</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1:1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>，则每个实体的码均是该关系的候选码；</li>
+<li>若联系为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>:</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">1:n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span>，则该关系的码是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 端实体的码；</li>
+<li>若联系为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>:</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">n:m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span>，则该关系的码是诸实体码的组合。</li>
+</ul>
+</li>
+<li>多元联系转换：三个或三个以上实体间的<strong>多元联系，转换为一个关系模式</strong>，与该多元联系相连的各实体的码以及联系的属性转换为关系的属性，而关系的码为各实体码的组合。</li>
+<li>同码合并规则：<strong>具有相同码的关系可以合并</strong>。</li>
+</ul>
+<div class="note note-success">
+            <p>工厂系统基本 E-R 图转换示例：结合前文基本 E-R 图，可转换为如下关系模式：</p> <ul> <li>实体：<code>产品(产品号, 产品名, 性能, 价格)</code>、<code>零件(零件号, 零件名)</code>、<code>材料(材料号, 材料名, 价格, 库存量, 仓库)</code></li> <li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>:</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">m:n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 联系：<code>组装(产品号, 零件号, 零件数)</code></li> <li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>:</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n:1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 联系：<code>消耗(零件号, 材料号, 耗用量)</code>；因“消耗”的码为“零件号”，与实体“零件”具有相同的码，故按同码合并规则可合并为 <code>零件(零件号, 零件名, 材料号, 耗用量)</code>。</li> </ul> 
+          </div>
+<h4 id="2-弱实体类型的转换">2. 弱实体类型的转换</h4>
+<ul>
+<li>对于每个弱实体类型，创建一个新的关系，该关系中包含所有弱实体类型的属性；</li>
+<li>把<strong>标识关系（被依赖关系）的主码添加到新关系中</strong>，并将其作为新关系的外码；</li>
+<li>新关系的主码是<strong>标识关系的主码和弱实体类型的部分标识（码）的组合</strong>。</li>
+</ul>
+<div class="note note-info">
+            <p>弱实体见上文<a href="#3.%20E-R%20%E5%9B%BE%E5%AE%9E%E4%BD%93%E4%B9%8B%E9%97%B4%E8%81%94%E7%B3%BB%E7%9A%84%E8%AF%AD%E4%B9%89%E6%89%A9%E5%85%85">存在依赖</a>，但是课件定义的和国际通用的不一样，一般定义为不能独立存在、必须依赖于另一个实体（强实体/属主实体）而存在的实体类型。需要同时满足存在依赖 + 标识依赖。</p> 
+          </div>
+<p><img src="/2026/12/06/buaa-db-ch6/image-24.webp" srcset="/img/loading.gif" lazyload alt="弱实体类型向关系模型转换示例（EMPLOYEE与DEPENDENT）"></p>
+<h4 id="3-超类-子类联系的转换">3. 超类/子类联系的转换</h4>
+<ul>
+<li>为<strong>超类和每个子类</strong>创建<strong>单独关系</strong>；</li>
+<li>在<strong>超类</strong>所创建的关系中，包含所有<strong>子类成员都共有的属性</strong>，包括主码；</li>
+<li>在<strong>超类</strong>中包含一个（或多个）属性作为<strong>子类判定符</strong>（如 <code>Employee Type</code>）；</li>
+<li>在为<strong>每个子类</strong>所创建的关系中，<strong>包含超类的主码</strong>以及<strong>子类特有的属性</strong>。</li>
+</ul>
+<p><img src="/2026/12/06/buaa-db-ch6/image-25.webp" srcset="/img/loading.gif" lazyload alt="超类与子类联系向关系模型转换示例"></p>
+<h3 id="4-3-关系模型的规范化与优化">4.3 关系模型的规范化与优化</h3>
+<h4 id="1-规范化">1. 规范化</h4>
+<p>按照数据依赖的理论，逐一分析转换所得关系模式，判断是否存在部分函数依赖、传递函数依赖、多值依赖等，确定它们的范式等级。</p>
+<h4 id="2-优化">2. 优化</h4>
+<p>按应用系统的处理要求，确定是否进行<strong>模式合并或分解</strong>；为了<strong>提高存取效率</strong>和<strong>存储空间的利用率</strong>，可以对关系模式进行必要的<strong>分解</strong>：</p>
+<ul>
+<li><strong>水平分解</strong>：是把关系的<strong>元组分为若干子集合</strong>，定义每个子集合为一个子关系，以提高系统效率。
+<ul>
+<li>80/20 原则：可以把<strong>经常使用的</strong>那一部分数据分解出来作为一个关系，其他数据作为另一个关系。</li>
+<li>数据分片：如果关系 <strong><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi></mrow><annotation encoding="application/x-tex">R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span></span> 上具有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 个事务</strong>，而且多数事务存取的数据不相交，则 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi></mrow><annotation encoding="application/x-tex">R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span></span> 可以分解为少于或等于 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 个子关系。</li>
+</ul>
+</li>
+<li><strong>垂直分解</strong>：是把关系模式 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi></mrow><annotation encoding="application/x-tex">R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span></span> 的<strong>属性分解为若干子集合</strong>，形成若干子关系模式。
+<ul>
+<li>原则：<strong>经常在一起使用的属性从 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi></mrow><annotation encoding="application/x-tex">R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span></span> 中分解出来形成一个子关系模式</strong>。</li>
+<li>要求：垂直分解<strong>必须确保无损连接性和保持函数依赖</strong>。</li>
+</ul>
+</li>
+</ul>
+<h3 id="4-4-设计用户子模式">4.4 设计用户子模式</h3>
+<p>根据<strong>局部应用的需求</strong>，结合具体 DBMS 的特点，设计<strong>用户外模式（视图）</strong>：</p>
+<ul>
+<li>使用更符合用户习惯的<strong>别名</strong>；</li>
+<li>可以对<strong>不同级别的用户</strong>定义不同的视图，以保证系统的安全性；</li>
+<li>通过定义视图<strong>降低复杂查询的难度</strong>，简化用户对系统的使用。</li>
+</ul>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs sql"><span class="hljs-keyword">CREATE</span> <span class="hljs-keyword">VIEW</span> <span class="hljs-operator">&lt;</span>视图名<span class="hljs-operator">&gt;</span> [(<span class="hljs-operator">&lt;</span>列名<span class="hljs-operator">&gt;</span> [,<span class="hljs-operator">&lt;</span>列名<span class="hljs-operator">&gt;</span>] ...)]<br><span class="hljs-keyword">AS</span> <span class="hljs-operator">&lt;</span>子查询<span class="hljs-operator">&gt;</span>;<br></code></pre></td></tr></table></figure>
+<hr>
+<h2 id="五、数据库的物理设计">五、数据库的物理设计</h2>
+<p>数据库物理结构包括数据在物理设备上的<strong>存储结构</strong>与<strong>存取方法</strong>。</p>
+<h3 id="5-1-确定数据库的存储结构">5.1 确定数据库的存储结构</h3>
+<ol>
+<li>确定存放位置：经常存取部分与存取频率较低部分分开存放；数据和日志备份放于不同的磁盘上。</li>
+<li>确定系统配置：确定系统配置变量、存储分配参数，进行物理优化。</li>
+</ol>
+<div class="note note-info">
+            <p>原课件第 50 页原文写为“经常存取部分与和存取频率较低部分分开存放”，“与和”为连写笔误。</p> 
+          </div>
+<h3 id="5-2-选择关系的存取方法">5.2 选择关系的存取方法</h3>
+<p><strong>存取方法</strong>是使事务能够<strong>快速存取数据</strong>的技术，主要包括索引方法、聚集方法和 HASH 方法。</p>
+<h4 id="1-索引方法">1. 索引方法</h4>
+<ul>
+<li>基本概念：为了加速所需数据的访问。</li>
+<li><strong>索引记录 / 索引项</strong>：是索引文件的记录，包括两个域：
+<ul>
+<li><strong>索引域</strong>：存储数据文件中一个或一组域的一个值（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span></span>）；</li>
+<li><strong>指针</strong>：指向索引域值为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span></span> 的记录所在磁盘块的地址。</li>
+</ul>
+</li>
+<li>常用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mtext>B</mtext><mo>+</mo></msup></mrow><annotation encoding="application/x-tex">\text{B}^+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8446em;"></span><span class="mord"><span class="mord text"><span class="mord">B</span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8446em;"><span style="top:-3.1362em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">+</span></span></span></span></span></span></span></span></span></span></span> 树索引：树中所有关键字都<strong>按递增次序从左到右安排在叶节点上</strong>，并且<strong>链接起来</strong>。<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mtext>B</mtext><mo>+</mo></msup></mrow><annotation encoding="application/x-tex">\text{B}^+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8446em;"></span><span class="mord"><span class="mord text"><span class="mord">B</span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8446em;"><span style="top:-3.1362em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">+</span></span></span></span></span></span></span></span></span></span></span> 树能同时进行随机查找和顺序查找。</li>
+</ul>
+<p><img src="/2026/12/06/buaa-db-ch6/image-26.webp" srcset="/img/loading.gif" lazyload alt="B+树索引结构示意图"></p>
+<ul>
+<li><strong>选择索引域</strong>原则：
+<ul>
+<li>经常在<strong>查询条件中出现</strong>的属性；</li>
+<li>经常作为最大值和最小值<strong>库函数的参数</strong>；</li>
+<li>经常作为<strong>连接属性</strong>。</li>
+</ul>
+</li>
+<li>注意：索引<strong>并非越多越好</strong>。</li>
+</ul>
+<h4 id="2-聚集方法">2. 聚集方法</h4>
+<ul>
+<li>基本概念：把关系中<strong>某个属性/组（聚集键）值相同的记录集中存放在连续的物理块</strong>，称为<strong>聚集</strong>。能够提高该属性的查询速度。</li>
+<li>限制：一个关系只能参加一个聚集。</li>
+<li>聚集存取方法的选择：
+<ul>
+<li>一般原则：
+<ul>
+<li>经常进行连接操作的关系可建立聚集；</li>
+<li>单个关系的某组属性经常进行相等比较；</li>
+<li>关系的某个属性组值重复率高。</li>
+</ul>
+</li>
+<li>注意问题：建立与维护聚集系统开销很大，对于更新操作远远多于连接操作的关系不应使用聚集方法。</li>
+</ul>
+</li>
+</ul>
+<h4 id="3-HASH-方法">3. HASH 方法</h4>
+<p>一种支持快速存取的文件存储方法。</p>
+<ul>
+<li>基本概念：
+<ul>
+<li>通过 <strong>HASH 函数将记录关键字转换成地址</strong>。</li>
+<li>设 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi></mrow><annotation encoding="application/x-tex">F</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span></span></span></span> 是一个文件，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span> 是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi></mrow><annotation encoding="application/x-tex">F</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span></span></span></span> 的 HASH 域，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi></mrow><annotation encoding="application/x-tex">H</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span></span></span></span> 是定义在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span> 的值域上的 HASH 函数，即有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">H(A)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="mopen">(</span><span class="mord mathnormal">A</span><span class="mclose">)</span></span></span></span>。对于记录 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span>（其 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span> 的值为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span>）的存储地址由 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">H(a)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mclose">)</span></span></span></span> 确定。</li>
+</ul>
+</li>
+</ul>
+<p><img src="/2026/12/06/buaa-db-ch6/image-27.webp" srcset="/img/loading.gif" lazyload alt="HASH方法存储结构示意图"></p>
+<ul>
+<li>HASH 存取方法的选择：如果关系的属性主要出现在<strong>等连接</strong>条件中，或出现在<strong>相等比较条件</strong>中，而且满足下列条件之一，可以选择该方法：
+<ol>
+<li>关系的大小可预知，而且不变；</li>
+<li>如果关系大小动态改变，则须 DBMS 提供动态 HASH 存取方法。</li>
+</ol>
+</li>
+</ul>
+<hr>
+<blockquote>
+<p>上一章：<a href="/2026/12/05/buaa-db-ch5/">BUAA DB 第五章：关系数据理论</a> ｜ <a href="/db/">BUAA DB 专栏导航</a> ｜ 下一章：<a href="/2026/12/07/buaa-db-ch7/">BUAA DB 第七章：存储管理和索引</a></p>
+<p>配套资料：<a target="_blank" rel="noopener" href="https://github.com/wv-ce/BUAA_DB">BUAA_DB GitHub 仓库</a> ｜ <a target="_blank" rel="noopener" href="https://github.com/wv-ce/BUAA_DB/tree/main/%E4%BD%9C%E4%B8%9A">平时作业解答</a> ｜ <a target="_blank" rel="noopener" href="https://github.com/wv-ce/BUAA_DB/blob/main/%E5%BE%80%E5%B9%B4%E9%A2%98%E8%A7%A3%E7%AD%94/2022-2023%E6%9C%9F%E6%9C%AB%E8%A7%A3%E7%AD%94.pdf">2022–2023 期末解答 PDF</a></p>
+</blockquote>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/BUAA-DB/" class="category-chain-item">BUAA DB</a>
+  
+  
+    <span>></span>
+    
+  <a href="/categories/BUAA-DB/%E7%90%86%E8%AE%BA%E7%AC%94%E8%AE%B0/" class="category-chain-item">理论笔记</a>
+  
+  
+
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/BUAA-DB/" class="print-no-link">#BUAA DB</a>
+      
+        <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E8%AE%BE%E8%AE%A1/" class="print-no-link">#数据库设计</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>BUAA DB 第六章：数据库设计</div>
+      <div>https://wv-ce.github.io/2026/12/06/buaa-db-ch6/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>wv-ce</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月6日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/2026/12/07/buaa-db-ch7/" title="BUAA DB 第七章：存储管理和索引">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">BUAA DB 第七章：存储管理和索引</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/12/05/buaa-db-ch5/" title="BUAA DB 第五章：关系数据理论">
+                        <span class="hidden-mobile">BUAA DB 第五章：关系数据理论</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <span>© 2024 wv-ce</span> <i class="iconfont icon-love"></i> <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>
