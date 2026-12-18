@@ -15,33 +15,38 @@ permalink: /series/
 .category-card {
   flex: 1 1 280px;
   max-width: 360px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--line-color, #eaecef);
   border-radius: 16px;
   padding: 32px 28px;
-  background: var(--card-bg-color);
-  transition: transform 0.2s, box-shadow 0.2s;
+  background: var(--body-bg-color, #f8f9fa);
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
   text-decoration: none;
-  color: var(--text-color);
+  color: var(--text-color, #3c4858);
 }
 .category-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 8px 24px rgba(0,0,0,0.08);
-  color: var(--text-color);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  border-color: var(--link-hover-color, #30a9de);
+  color: var(--text-color, #3c4858);
   text-decoration: none;
 }
 .category-card h2 {
   font-size: 1.5rem;
   margin-bottom: 8px;
-  color: var(--text-color);
+  color: var(--post-heading-color, var(--text-color, #1a202c));
 }
 .category-card p {
-  color: var(--text-muted-color);
+  color: var(--sec-text-color, #718096);
   font-size: 0.95rem;
   margin-bottom: 16px;
 }
 .category-card .card-arrow {
-  font-size: 1.2rem;
-  color: var(--theme-color);
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--post-link-color, #0366d6);
+}
+.category-card:hover .card-arrow {
+  color: var(--link-hover-color, #30a9de);
 }
 </style>
 

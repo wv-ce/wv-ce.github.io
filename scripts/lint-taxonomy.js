@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * 分类/标签规范性校验（与 tools/import_buaa_*.py 保持一致）。
  *
@@ -79,6 +78,7 @@ function readFrontMatters() {
     }));
 }
 
+function main() {
 const all = readFrontMatters();
 const errors = [];
 let total = 0;
@@ -163,4 +163,10 @@ if (errors.length) {
   process.exit(1);
 } else {
   console.log('\n[通过] 分类/标签符合规范');
+}
+}
+
+// 仅在命令行直接运行 `node scripts/lint-taxonomy.js` 时执行，避免 Hexo 启动自动加载 scripts/ 时触发
+if (typeof hexo === 'undefined' && require.main === module) {
+  main();
 }

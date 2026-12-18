@@ -30,7 +30,7 @@ git add -A && git commit -m "更新" && git push   # 自动构建并部署到 gh
 ```
 source/_posts/    # 文章（含同名资源目录存放图片）
 tools/            # 笔记导入脚本（import_buaa_os.py / import_buaa_co.py / import_buaa_db.py）
-scripts/          # 构建补丁与校验脚本（patch-index.js / patch-category-intros.js / lint-taxonomy.js）
+scripts/          # 构建补丁与校验脚本（patch-index.js / patch-category-intros.js / patch-category-list.js / lint-taxonomy.js）
 _config.yml       # 站点配置
 _config.fluid.yml # 主题配置
 ```
